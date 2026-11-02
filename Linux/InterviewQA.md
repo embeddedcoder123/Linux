@@ -5,6 +5,7 @@
     - [41-60](#41-60)
     - [61-80](#61-80)
     - [81-100](#81-100)
+  - [Endianness](#endianness)
   - [Pointer declaration](#pointer-declaration)
   - [Pointer post-prefix increment](#pointer-post-prefix-increment)
   - [Decimal to hex conversion](#decimal-to-hex-conversion)
@@ -380,6 +381,7 @@
   - [10. How does the linker script influence stack and heap placement?](#10-how-does-the-linker-script-influence-stack-and-heap-placement)
   - [11. What function runs before main() in an embedded system?](#11-what-function-runs-before-main-in-an-embedded-system)
 
+--------------------------------------------------------------------------------------------------
 # C and C++
 ## MISRA C:2012 – 100 Coding Rules with Examples
 
@@ -501,6 +503,26 @@
 | 40.2    | Critical code no floating                     | Float in ISR                    | Use integer math             |
 | 40.3    | Thread-safe code                              | Shared global without mutex     | Use mutex/atomic             |
 | 40.4    | Document deviation                            | Break rule without record       | Add deviation comment        |
+
+## Endianness 
+> **Endianness** is the order in which bytes of a number are stored in computer memory.
+
+```c
+#include <stdio.h>
+
+int main() {
+    int num = 1;
+
+    char *ptr = (char *)&num;
+
+    if (*ptr == 1)
+        printf("Little Endian\n");
+    else
+        printf("Big Endian\n");
+
+    return 0;
+}
+```
 
 ## Pointer declaration
 1. int *p[5]
