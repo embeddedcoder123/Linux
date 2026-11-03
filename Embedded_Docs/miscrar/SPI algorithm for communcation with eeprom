@@ -1,0 +1,80 @@
+/*SPI interfacing sequence*/
+/*first latch slave has to connect**/
+void init_SPI()
+{
+	SPI SW Reset
+	Character length of 8-bits.To facilate insturction code and data bytes of EEPROM.
+	Data is shifted out on falling edge of clock. and recieved on
+
+	Interrupts(SPIRXINT & SPITXINT)are enable.
+	SpicRegs.SPIBRR      = 0x7F;  */400kHZ;		
+}
+
+
+void spi_eeprom_latch_enable()     //for Data Writing 
+{
+	set char length has to shifted // 8 bit 
+	
+	CS -> 0 // Active slave
+	wait for make line low
+	
+	write instruction for  write operations 
+	code as per slave datasheet and e
+	nable write operation to slave
+	
+}
+/*write slave to parameter*/
+send_spi_write_code
+{
+/****** for writing data make bit sequence in CS line;*****/
+	CS -> 1 
+	wait
+	CS -> 0
+	wait
+/************/
+
+write Instruction to Write data to memory array beginning at selected address
+
+}
+write_spi_start_add_high()
+write_spi_start_add_low()
+write_spi_data_high()
+write_spi_data_low()
+/*No communication */
+
+spi_no_commu(void)
+{
+delay 5 ms
+CS -> 1
+}
+
+/*Read operation from eeprom*/
+
+Reeprom_spi_latch_enable()
+{
+	define character length
+	CS -> 0 // active respective slave
+	wait for 25-30 cycle
+	
+	write instruction for  read operations 
+	code as per slave datasheet and e
+	nable write operation to slave
+}
+void send_spi_read_code()
+{
+/****** for writing data make bit sequence in CS line;
+	CS -> 1 
+	wait
+	CS -> 0
+	wait
+/************/
+write Instruction to read data to memory array beginning at selected address
+
+}
+
+Rwrite_spi_start_add_high()
+Rwrite_spi_start_add_low()
+send_spi_clk_for_data()
+{
+	SpicRegs.SPIDAT = 0; put zero in data register
+}

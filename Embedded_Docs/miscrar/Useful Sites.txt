@@ -1,0 +1,8 @@
+Modbus
+https://instrumentationtools.com/modbus-communication-interview-questions-answers/
+
+
+-----------> c-sharp basics <------------
+https://www.javatpoint.com/c-sharp-example
+for static key word how to use 
+https://www.geeksforgeeks.org/static-keyword-cpp/

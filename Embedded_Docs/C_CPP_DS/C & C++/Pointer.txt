@@ -1,0 +1,10 @@
+const in pointer
+https://www.geeksforgeeks.org/const-qualifier-in-c/
+
+
+Important notes about pure virtual function and Astrack class
+https://www.geeksforgeeks.org/pure-virtual-functions-and-abstract-classes/
+
+
+Methods for finding memory leak in c and cpp in linux
+https://www.golinuxcloud.com/how-to-find-memory-leaks/#5_How_to_identify_memory_leak_using_default_Linux_tools

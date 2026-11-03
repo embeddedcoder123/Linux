@@ -1,0 +1,16 @@
+Heap
+The heap is a legacy from C which should not be used in C++. 
+Objects on the heap are allocated using malloc or calloc and released again using free.
+You should never use malloc or calloc to allocate an object in C++. 
+This since these calls does not call the constructor of the object,
+leaving you with allocated memory for an invalid object.
+
+Free Store
+The free store is in C++ what the heap was in C.
+Objects on the free store are allocated using new or new[] and released 
+again using delete or delete[].Objects allocated using new or new[] are 
+allocated and their constructor is being called once the memory is allocated.
+Objects destroyed using delete or delete[] have their destructor called before 
+the memory is released again.
+Following are the differences between malloc() and operator new: 
+https://www.geeksforgeeks.org/malloc-vs-new/
