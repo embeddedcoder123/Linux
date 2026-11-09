@@ -1,0 +1,14 @@
+[Unit]
+Description=IuK Power Manager
+StartLimitIntervalSec=0
+
+[Service]
+ExecStartPre=/bin/sleep 10
+Type=simple
+Restart=always
+RestartSec=1
+User=root
+ExecStart=/IuK/bin/power_manager
+
+[Install]
+WantedBy=multi-user.target

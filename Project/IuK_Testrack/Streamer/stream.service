@@ -1,0 +1,13 @@
+[Unit]
+Description=IuK video stream
+StartLimitIntervalSec=10
+
+[Service]
+Type=simple
+Restart=always
+RestartSec=10
+User=root
+ExecStart=/IuK/bin/streamer
+
+[Install]
+WantedBy=multi-user.target

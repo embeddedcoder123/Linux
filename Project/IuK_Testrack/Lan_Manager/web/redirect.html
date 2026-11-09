@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IuK Microservices UI Redirect</title>
+</head>
+<body>
+
+<div id="loadingMessage" style="text-align: center; margin-top: 50px;">Loading...</div>
+
+<script>
+
+  function checkAndRedirect(url, maxAttempts = 10) {
+    let attempts = 0;
+
+    function updateLoadingMessage() {
+      document.getElementById('loadingMessage').innerText = `Loading... (Tries: ${attempts})`;
+    }
+
+    function tryRedirect() {
+      fetch(url)
+        .then(response => {
+          if (response.ok) {
+            // If the response is OK, redirect to the URL
+            window.location.href = url;
+          } else {
+            // If the response is not OK, increment the attempts counter
+            attempts++;
+            updateLoadingMessage();
+            // Check if maximum attempts reached
+            if (attempts <= maxAttempts) {
+              // Retry after a delay (2 seconds in this case)
+              setTimeout(tryRedirect, 2000);
+            } else {
+              console.error(`Max attempts reached. Unable to redirect to ${url}`);
+              document.getElementById('loadingMessage').innerText = `Max attempts reached. Unable to redirect to ${url}`;
+            }
+          }
+        })
+        .catch(error => {
+          console.error(`Error fetching ${url}: ${error}`);
+          document.getElementById('loadingMessage').innerText = `Error fetching ${url}: ${error}`;
+          // Retry after a delay (2 seconds in this case)
+          attempts++;
+          updateLoadingMessage();
+          if (attempts <= maxAttempts) {
+            setTimeout(tryRedirect, 2000);
+          } else {
+            console.error(`Max attempts reached. Unable to redirect to ${url}`);
+            document.getElementById('loadingMessage').innerText = `Max attempts reached. Unable to redirect to ${url}`;
+          }
+        });
+    }
+
+    // Start the redirect attempt
+    tryRedirect();
+  }
+
+  const targetUrl = 'http://localhost:8080/';
+
+  checkAndRedirect(targetUrl);
+</script>
+
+</body>
+</html>

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>CAN Frame Sender</title>
+    <style>
+      html {
+        box-sizing: border-box;
+        overflow: -moz-scrollbars-vertical;
+        overflow-y: scroll;
+      }
+
+      *,
+      *:before,
+      *:after {
+        box-sizing: inherit;
+      }
+
+      body {
+        margin: 0;
+        background: #fafafa;
+      }
+    </style>
+  </head>
+
+  <body>
+  <table border=5>
+    <tr>
+        <td>
+            <text>&nbsp;CAN interface to send single commands.&nbsp;</text></td>
+        </td>
+    </tr>
+    <tr>
+        <td>
+            <form id="myForm" action="/api/CANSEND" method="post">
+              <script type="text/javascript">
+                function submitform() {
+                    var form = document.querySelector("#myForm");
+                    var xhr = new XMLHttpRequest();
+                    xhr.open(form.method, form.action, true);
+                    xhr.onload = function () {
+                        document.getElementById("response").innerHTML = xhr.response;
+                    };
+                    xhr.setRequestHeader('Content-Type', 'application/json; charset=UTF-8');
+                        data = {
+                          can_id : parseInt(form.querySelector('input[name="can_id"]').value, 10),
+                          data : form.querySelector('input[name="msg"]').value
+                        }
+                    xhr.send(JSON.stringify(data));
+
+                }
+              </script>
+                <br>
+                &nbsp;<label for="can_id">CAN ID:</label><br>
+                &nbsp;<input type="number" id="can_id" name="can_id" min="0" max="4095"> (Decimal number, max 4095)<br>
+                &nbsp;<label for="msg">Message:</label><br>
+                &nbsp;<input type="text" id="msg" name="msg"> (HEX string, ex.: FF00, BEEF, 3577..)<br>
+                <br>
+                &nbsp;<input type="button" value="Send" onclick="return submitform()"></center>
+                <br>
+                <br>
+            </form>
+            <text id="response"></text>
+            <br><br>
+        </td>
+    </tr>
+    </table>
+  </body>
+</html>

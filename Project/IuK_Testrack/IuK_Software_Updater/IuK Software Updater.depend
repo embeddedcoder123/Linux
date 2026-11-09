@@ -1,0 +1,21 @@
+# depslib dependency file v1.0
+1627454981 source:c:\users\idu\iuk_updater\iuk software updater\main.cpp
+	<tchar.h>
+	<winsock2.h>
+	<windows.h>
+	<commctrl.h>
+	<Shlobj.h>
+	<stdio.h>
+	<sys/types.h>
+	<unistd.h>
+	<process.h>
+	<fstream>
+	<sys/stat.h>
+	<libssh/libssh.h>
+
+1627293723 source:c:\users\idu\iuk_updater\iuk software updater\resource.rc
+	<windows.h>
+	"resource.h"
+
+1627293666 c:\users\idu\iuk_updater\iuk software updater\resource.h
+

@@ -1,0 +1,11 @@
+TO enable the autostart of Chromium with Kiosk mode, proceed as follows:
+
+1. edit the file below 
+
+/etc/xdg/lxsession/LXDE-pi/autostart
+
+2. add this command in the end of the file and save it
+
+/usr/bin/chromium-browser --kiosk --incognito http://localhost:8080
+
+3. reboot.

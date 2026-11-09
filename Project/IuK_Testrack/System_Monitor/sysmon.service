@@ -1,0 +1,13 @@
+[Unit]
+Description=IuK System Monitor
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+Restart=always
+RestartSec=1
+User=root
+ExecStart=/IuK/bin/sysmon
+
+[Install]
+WantedBy=multi-user.target

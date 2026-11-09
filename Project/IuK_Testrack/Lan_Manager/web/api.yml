@@ -1,0 +1,3174 @@
+openapi: "3.0.0"
+info:
+  version: 1.0.2
+  title: IuK API
+  description: API for the BMW IuK Bench
+servers:
+  - url: /api
+  - url: http://localhost:8080/api
+  #- url: http://stg3-sys-cmbmw72.p3-group.com:8080/api
+  #- url: http://stg3-sys-cmbmwt2.p3-group.com:8080/api
+  #- url: http://stg3-sys-cmbmw10.p3-group.com:8080/api
+  
+components:
+
+  responses:
+    Error:
+      description: Error
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/error"
+    ERR_CODE400:
+      description: Bad Request
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/CODE400"
+    ERR_CODE500:
+      description: Internal Server Error
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/CODE500" 
+  schemas:
+    timeElem:
+      type: object
+      properties:
+        utcTime:
+          type:
+            string
+      required:
+        - "utcTime"
+      example:
+        utcTime: "2026-01-15T10:05:28+01:00"
+    sysInfoElem:
+      type: object
+      properties:
+        name:
+          type:
+            string
+        value:
+          type:
+            string
+      required:
+        - "name"
+        - "value"
+      example:
+        name: "Example name"
+        value: "Example value"
+   
+    subnetsInfo:
+      type: object
+      example:
+        fahren: false
+        Fahrzeug_wecken: true
+
+    ioEnum:
+      type: integer
+      enum:
+        - 4
+        - 5
+        - 18
+        - 19
+        - 24
+        - 25
+        - 29
+
+    powerSupplyId:
+      type: integer
+      description: |
+        Id of a power supply connected to the port.
+        - *-1* - OFF - port is power off
+        - *0* - FIX - fix power supply
+        - *1* - VAR - var power supply
+        - *3* - EXT - ext power supply
+      minimum: -1
+      maximum: 4
+  
+    error:
+      type: object
+      properties:
+        error:
+          type: string
+        details:
+          type: string
+      required:
+        - "error"
+      example:
+        error: Short error description
+        details: Detailed error description
+    CODE400:
+      type: object
+      properties:
+        error:
+          type: string
+        details:
+          type: string
+      required:
+        - "error"
+      example:
+        error: Bad Request
+        details: The server will not process the request due to invalid input.
+    CODE500:
+      type: object
+      properties:
+        error:
+          type: string
+        details:
+          type: string
+      required:
+        - "error"
+      example:
+        error: Internal Server Error
+        details: The server has encountered a situation it does not know how to handle.
+
+    portUpdate:
+      type: object
+      description: |
+        This object is dedicated to update a port properties. All items are
+        optional, but object cannot be empty.
+      properties:
+        powerSupplyId:
+          type: integer
+          description: |
+            Id of a powersupply connected to the port. **Change of this value
+            from *OFF* to another one may change *uMessStatus* to false. This
+            item has lower priority than *uMessStatus*.**
+            - *-1* - OFF - port is power off
+            - *0* - FIX - fix power supply
+            - *1* - VAR - var power supply
+            - *3* - EXT - ext power supply
+          minimum: -1
+          maximum: 4
+        deviceName:
+          type: string
+          description: |
+            Name of the port. If this value contains empty string then this item
+            takes default value.
+        eFuse:
+          type: string
+          description: |
+            8 bytes of hexadecimal representation of the eFuse. This item is 
+            available only when *eFuseEditable* has value true. For more 
+            information about *eFuseEditable* item check get /ports or
+            get /ports/{portId}
+        clampSelection:
+          type: string
+          description: |
+            Choose specific clamp. This item is available only when
+            *clampSelectionAvailable* has value true. For more information about
+            *clampSelectionAvailable* item check get /ports or
+            get /ports/{portId}
+          enum:
+           - "30"
+           - "30b"
+        uMessStatus:
+          type: boolean
+          description: |
+            uMess connection status. This item is available only when 
+            *uMessAvailable* has value true. For more information about
+            *uMessAvailable* item check get /ports or get /ports/{portId}.
+            **Change of this value to true will change *powerSupplyId* to *OFF*
+            (value -1). This item has higher priority than *powerSupplyId*.**
+      minItems: 1
+      example:
+        powerSupplyId: 0
+        deviceName: "Example name"
+        eFuse: "0F123456789ABCD"
+        clampSelection: "30"
+        uMessStatus: true
+
+    portUpdateResp:
+      type: object
+      description: |
+        Response object for port Update. This structure shows updated items of 
+        the port.
+      properties:
+        delayTime:
+          type: integer
+          description: |
+            Delay time of turn off port.
+        id:
+          type: integer
+          description: |
+            Identification number of the updated port.
+        powerSupplyId:
+          $ref: "#/components/schemas/powerSupplyId"
+        deviceName:
+          type: string
+          description: |
+            Name of the port.
+        eFuse:
+          type: string
+          description: |
+            8 bytes of hexadecimal representation of the eFuse.
+        clampSelection:
+          type: string
+          description: |
+            It informs about selected clamp.
+            - *30* - clamp 30
+            - *30b* - clamp 30B
+          enum:
+           - "30"
+           - "30b"
+        uMessStatus:
+          type: boolean
+          description: |
+            - *true* - The port is connected to uMess
+            - *false* - The port is not connected to uMess.
+      required:
+        - "id"
+        - "deviceName"
+        - "powerSupplyId"
+        - "eFuse"
+        - "clampSelection"
+        - "uMessStatus"
+      example:
+        id: 123
+        powerSupplyId: 0
+        deviceName: "Example name"
+        eFuse: "0F123456789ABCD"
+        clampSelection: "30"
+        uMessStatus: true
+
+    port:
+      description: |
+        A port where an ECU can be connected to
+      type: object
+      properties:
+        id:
+          type: integer
+          description: |
+            Identification number assigned to a port
+        status:
+          type: string
+          description: |
+            Information about the port status.
+            - *online* - port is powered
+            - *offline* - port is not powered
+          enum:
+            - "online"
+            - "offline"
+        deviceName:
+          type: string
+          description: |
+            Name of the port.
+        powerOn:
+          type: boolean
+          description: |
+            The port power information, true means power on.
+            - *true* - port is powered
+            - *false* - port is not powered
+        powerSupplyId:
+          $ref: "#/components/schemas/powerSupplyId"
+        name:
+          type: string
+          description: |
+            Name of the port, this value is get directly from connected device.
+            Cannot be modify by the user
+        eFuse:
+          type: string
+          description: |
+            8 bytes of hexadecimal representation of the eFuse.
+        eFuseVisible:
+          type: boolean
+          description: |
+            Whether the port uses eFuse.
+            - *true* - Port uses eFuse.
+            - *false* - Port does not use eFuse
+        eFuseEditable:
+          type: boolean
+          description: |
+            Whether eFuse can be modify by the user.
+            - *true* - eFuse can be edited.
+            - *false* - eFuse cannot be edited.
+        clampSelection:
+          type: string
+          description: |
+            It informs about selected clamp.
+            - *30* - clamp 30
+            - *30b* - clamp 30B
+          enum:
+            - "30"
+            - "30b"
+          default: "30"
+        clampSelectionAvailable:
+          type: boolean
+          description: |
+            Whether the port uses clampSelection.
+            - *true* - It is used by the port.
+            - *false* - It is not used by the port.
+        sourceSelectable:
+          type: boolean
+          description: |
+            Whether the port can change power supply selection.
+            - *true* - Change of power source is possible.
+            - *false* - Change of power source is not possible.
+        uMessAvailable:
+          type: boolean
+          description: |
+            Whether the port can use uMess.
+            - *true* - The port is allowed to use uMess.
+            - *false* - THe port cannot use uMess.
+        uMessStatus:
+          type: boolean
+          description: |
+            - *true* - The port is connected to uMess
+            - *false* - The port is not connected to uMess.
+        mode:
+          type: string
+          description: |
+            Give information about ECU mode 
+        hw_version:
+          type: string
+          description: |
+            Give information about ECU hardware version
+        sw_version:
+          type: string
+          description: |
+            Give information about ECU software version    
+      required:
+        - "id"
+        - "status"
+        - "deviceName"
+        - "powerOn"
+        - "powerSupplyId"
+        - "name"
+        - "eFuse"
+        - "eFuseVisible"
+        - "hw_version"
+        - "eFuseEditable"
+        - "clampSelection"
+        - "clampSelectionAvailable"
+        - "sourceSelectable"
+        - "sw_version"
+        - "uMessAvailable"
+        - "uMessStatus"
+        - "mode"
+      example:
+        id: 123
+        status: "online"
+        deviceName: "Example name"
+        powerOn: true
+        powerSupplyId: 0
+        name: "Example name"
+        eFuse: "0F123456789ABCD"
+        eFuseVisible: true
+        eFuseEditable: true
+        hw_version: "11.22.33.44"
+        sw_version: "11.22.33.44"
+        clampSelection: "30"
+        clampSelectionAvailable: true
+        sourceSelectable: true
+        uMessAvailable: true
+        uMessStatus: true
+        mode: "Engineering Mode"
+
+    powerSupply:
+      type: object
+      properties:
+        id:
+          type: integer
+          minimum: 0
+          maximum: 3
+          description: |
+            Identifier assigned to the power supply. Assignment depends on 
+            built-in power supplies.
+        name:
+          type: string
+          description: |
+            Short name of the power supply
+            - fix - separate supply for ECUs (option)
+            - var - controllable variable power supply (option)
+            - mes - power supply
+            - ext - externally conntected power supply
+          enum:
+            - "fix"
+            - "var"
+            - "mes"
+            - "ext"
+        voltage:
+          type: integer
+          minimum: 0
+          maximum: 1800
+          description: |
+            Measured voltage of the respective power supply in centivolts
+            (unit 1/100V, range 0..18V)
+        current:
+          type: integer
+          maximum: 300
+          description: |
+            Measured current of the respective power supply in centiampers
+            (unit 1/100A, range ..3A)
+        isControllable:
+          type: boolean
+          description: |
+            Can the voltage of the power supply be changed via GUI or API
+            - true - It is controllable
+            - false - It is not controllable
+      required:
+        - "id"
+        - "name"
+        - "voltage"
+        - "current"
+        - "isControllable"
+      example:
+        id: 0
+        name: "fix"
+        voltage: 1200
+        current: 123
+        isControllable: true
+
+    crashsignal:
+      type: object
+      properties:
+        crashSignal:
+          type: string
+          description: |
+            Optional parameter for auto eCall ON. Value must be hexadecimal.
+      example:
+        crashSignal: "A35C801528FCD5C455555589011E0AC040B00AC0040A28C085"
+
+    mayday:
+      type: object
+      properties:
+        green:
+          type: string
+          enum:
+            - "on"
+            - "off"
+            - "f_1Hz"
+            - "f_2Hz"
+          description: |
+            Blinking status of green LED.
+        red:
+          type: string
+          enum:
+            - "on"
+            - "off"
+            - "f_1Hz"
+            - "f_2Hz"
+          description: |
+            Blinking status of green LED.
+      example:
+        green: "on"
+        red: "off"
+
+    speaker:
+      type: string
+      description: |
+        Speaker device.
+            - *RAM* - RAM device
+            - *BOOSTER* - BOOSTER device
+      enum:
+        - "RAM"
+        - "BOOSTER"
+
+    carbrake:
+      type: string
+      description: |
+        Status of Car Brake
+      enum:
+        - "on"
+        - "off"
+
+    drivereadiness:
+      type: string
+      description: |
+        Status of the Drive Readiness
+      enum:
+        - "on"
+        - "off"
+
+    ecall:
+      type: string
+      description: |
+        Status of eCall LED.
+      enum:
+        - "on"
+        - "off"
+        - "pulse"
+
+    microphone:
+      type: string
+      description: |
+        Microphone device.
+            - *No WAVE*
+            - *WAVE*
+      enum:
+        - "No WAVE"
+        - "WAVE"
+
+    clamp:
+      type: string
+      description: |
+        Clamp state:
+        - *on* - Selected power supply is connected
+        - *off* - No power supply is connected
+      enum:
+        - "on"
+        - "off"
+
+    pwfModes:
+      type: string
+      description: |
+        Color of the specific LED.
+      enum:
+        - "off"
+        - "green"
+        - "yellow"
+        - "red"
+
+    bookBench:
+      type: object
+      properties:
+        message:
+          type: string
+          description: |
+            Describe the further information
+        status:
+          type: boolean
+          description: |
+            current user remote session active status    
+      required:
+        - "message"
+        - "status"
+      example:
+        message: "If you have any questions, please contact the Testbench Owner."
+        status: true
+    bookBenchput:
+      type: object
+      properties:
+        message:
+          type: string
+          description: |
+            Describe the further information
+      required:
+        - "message"
+      example:
+        message: "If you have any questions, please contact the Testbench Owner."
+
+    pwfCode:
+      type: object
+      properties:
+        pwf_status:
+          type: integer
+          minimum: 0
+          maximum: 15
+          description: |
+            Current PWF status code
+        pwf_name:
+          type: string
+          description: |
+            Current PWF status name
+        pwf_active:
+          type: boolean
+          description: |
+            Current PWF active status
+      
+                
+    CAN2BCP:
+      type: string
+      description: |
+        Connection status
+        - *open* - connection is open
+        - *close* _ connection is close
+      enum:
+        - "open"
+        - "close"
+
+    IO:
+      type: object
+      properties:
+        status:
+          type: string
+          enum:
+            - "high"
+            - "low"
+      required:
+        - "status"
+      example:
+        "high"
+
+    ioGetAll:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: |
+            ID of the IO
+        name:
+          type: string
+          description: |
+            Name of the IO
+        status:
+          type: string
+          description: |
+            Status of the IO
+          enum:
+            - "high"
+            - "low"
+      required:
+        - "id"
+        - "name"
+        - "status"
+      example:
+        id: 29
+        name: "Bonnet"
+        status: "high"
+
+    canMessage:
+      type: object
+      properties:
+        index_no:
+          type: integer
+          minimum: 1
+          maximum: 65536
+          description: |
+            Unique identifier of the message
+        msg_id:
+          type: string
+          maxLength: 4
+          description: |
+            Message ID (Hexadecimal number with max. of 4 digits, doesn't have to be unique)
+        data:
+          type: string
+          description: |
+            Payload (Hexadecimal number)
+        cyclic:
+          type: boolean
+          description: |
+            Whether this message is cyclic. 
+        cycletime:
+          type: integer
+          enum:
+            - 50
+            - 100
+            - 200
+          description: |
+            cycletime in ms (50, 100 or 200)
+        isRunning:
+          type: boolean
+          description: |
+            Whether this message is transmitted.
+        name:
+          type: string
+          description: | 
+            Name of the message.
+      required:
+        - "index_no"
+        - "msg_id"
+        - "cycletime"
+        - "cyclic"
+        - "isRunning"
+        - "data"
+      example:
+        index_no: 12
+        msg_id: "1FFF"
+        cycletime: 50
+        cyclic: true
+        isRunning: false
+        data: "FFFFFFFF"
+
+    servicePack:
+      type: object
+      properties:
+        status:
+          type: string
+          enum:
+            - "SP21"
+            - "SP25"
+            - "EES25-R"
+
+    eFuseCode:
+      type: object
+      properties:
+        deviceName:
+          type: string
+        hexString:
+          type: string
+        editable:
+          type: boolean
+
+    flapStatus:
+      type: string
+      enum:
+        - "low"
+        - "high"
+        - "not available"
+
+    flaps:
+      type: object
+      description: |
+        - *true* - high
+        - *false* - low
+      properties:
+        "Bonnet":
+          type: boolean
+        "Door_DR":
+          type: boolean
+        "Door_DR_rear":
+          type: boolean
+        "Door_PA":
+          type: boolean
+        "Door_PA_rear":
+          type: boolean
+        "Rear_Screen":
+          type: boolean
+        "Tailgate":
+          type: boolean
+
+    customText:
+      type: object
+      properties:
+        customText:
+          type: string
+      required:
+        - "customText"
+      example:
+        customText: "Lorem ipsum dolor sit amet."
+
+paths:
+  /ports:
+    get:
+      summary: Get all ports
+      description: |
+        Returns information of the ECU ports and connectors at the test rack, such as:
+        - **delayTime** - Delay Time of turn off port.
+          - **type** - unsigned digital
+        - **id** - Identification number assigned to a port.
+          - **type** - unsigned digital
+        - **status** - Information about the port status.
+          - **type** - string (enumerate)
+            - *online* - port is powered
+            - *offline* - port is not powered
+        - **deviceName** - Name of the port.
+          - **type** - string
+        - **powerOn** - The port power information, *true* means power on.
+          - **type** - boolean
+            - *true* - port is powered
+            - *false* - port is not powered
+        - **powerSupplyId** - Id of a powersupply connected to the port.
+          - **type** - digital (enumerate)
+            - *-1* - **OFF** - port is power off
+            - *0* - **FIX** - fix power supply
+            - *1* - **VAR** - var power supply
+            - *3* - **EXT** - ext power supply
+        - **name** - Name of the port, this value is get directly from connected device. Cannot be modify by the user
+          - **type** - string
+        - **hw_version** - ECU hardware version, this value is get directly from connected device. Cannot be modify by the user
+          - **type** - string
+        - **sw_version** - ECU software version, this value is get directly from connected device. Cannot be modify by the user
+          - **type** - string    
+        - **eFuse** - 8 bytes of hexadecimal representation of the eFuse.
+          - **type** - string
+        - **eFuseVisible** - Whether the port uses eFuse.
+          - **type** - boolean
+            - *true* - Port uses eFuse.
+            - *false* - Port does not use eFuse.
+        - **eFuseEditable** - Whether eFuse can be modify by the user.
+          - **type** - boolean
+            - *true* - eFuse can be edited.
+            - *false* - eFuse cannot be edited.
+        - **clampSelection** - It informs about selected clamp.
+          - **type** - string (enumerate)
+            - *30* - clamp 30
+            - *30b* - clamp 30B
+        - **clampSelectionAvailable** - Whether the port uses clampSelection.
+          - **type** - boolean
+            - *true* - It is used by the port.
+            - *false* - It is not used by the port.
+        - **sourceSelectable** - Whether the port can change power supply selection.
+          - **type** - boolean
+            - *true* - Change of power source is possible.
+            - *false* - Change of power source is not possible.
+        - **uMessAvailable** - Whether the port can use uMess
+          - **type** - boolean
+            - *true* - The port is allowed to use uMess.
+            - *false* - THe port cannot use uMess.
+        - **uMessStatus** - uMess connection status
+          - **type** - boolean
+            - *true* - The port is connected to uMess
+            - *false* - The port is not connected to uMess.
+        - **mode** -ECU mode
+          - **type** - string
+               
+      operationId: "getPorts"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/port"
+        "500":
+          $ref: "#/components/responses/Error"
+
+  /ports/{portId}:
+    get:
+      summary: Get a port
+      description: |
+        Returns information of the selected port. Port`s values:
+        - **id** - Identification number assigned to a port.
+          - **type** - unsigned digital
+        - **status** - Information about the port status.
+          - **type** - string (enumerate)
+            - *online* - port is powered
+            - *offline* - port is not powered
+        - **deviceName** - Name of the port.
+          - **type** - string
+        - **powerOn** - The port power information, *true* means power on.
+          - **type** - boolean
+            - *true* - port is powered
+            - *false* - port is not powered
+        - **powerSupplyId** - Id of a powersupply connected to the port.
+          - **type** - digital (enumerate)
+            - *-1* - **OFF** - port is power off
+            - *0* - **FIX** - fix power supply
+            - *1* - **VAR** - var power supply
+            - *3* - **EXT** - ext power supply
+        - **name** - Name of the port, this value is get directly from connected device. Cannot be modify by the user
+          - **type** - string
+        - **hw_version** - ECU hardware version, this value is get directly from connected device. Cannot be modify by the user
+          - **type** - string
+        - **sw_version** - ECU software version, this value is get directly from connected device. Cannot be modify by the user
+          - **type** - string      
+        - **eFuse** - 8 bytes of hexadecimal representation of the eFuse.
+          - **type** - string
+        - **eFuseVisible** - Whether the port uses eFuse.
+          - **type** - boolean
+            - *true* - Port uses eFuse.
+            - *false* - Port does not use eFuse.
+        - **eFuseEditable** - Whether eFuse can be modify by the user.
+          - **type** - boolean
+            - *true* - eFuse can be edited.
+            - *false* - eFuse cannot be edited.
+        - **clampSelection** - It informs about selected clamp.
+          - **type** - string (enumerate)
+            - *30* - clamp 30
+            - *30b* - clamp 30B
+        - **clampSelectionAvailable** - Whether the port uses clampSelection.
+          - **type** - boolean
+            - *true* - It is used by the port.
+            - *false* - It is not used by the port.
+        - **sourceSelectable** - Whether the port can change power supply selection.
+          - **type** - boolean
+            - *true* - Change of power source is possible.
+            - *false* - Change of power source is not possible.
+        - **uMessAvailable** - Whether the port can use uMess
+          - **type** - boolean
+            - *true* - The port is allowed to use uMess.
+            - *false* - THe port cannot use uMess.
+        - **uMessStatus** - uMess connection status
+          - **type** - boolean
+            - *true* - The port is connected to uMess
+            - *false* - The port is not connected to uMess.
+        - **mode** -ECU mode 
+          - **type** - string    
+      operationId: "getPort"
+      parameters:
+        - name: portId
+          in: path
+          required: true
+          example: 1
+          description: |
+            ID of the concerned port.
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/port"
+        "500":
+          $ref: "#/components/responses/Error"
+
+    put:
+      summary: Set port properties
+      operationId: "putPort"
+      description: |
+        Allows to set specific port properties. There are not mandatory items,
+        however json object must contain atleast one item. If request is accepted,
+        then response contains all items listed below and **id** of updated port.
+        Otherwise, error message is returned which contains error with description.
+        Object values:
+        - **deviceName** - Name of the port. If this value contains empty string
+        then this item takes default value
+          - **type** - string
+        - **powerSupplyId** - Id of a powersupply connected to the port. 
+        **Change of this value from *OFF* to another one may change *uMessStatus*
+        to *false*. This item has lower priority than *uMessStatus*.**
+          - **type** - digital (enumerate)
+            - *-1* - **OFF** - port is power off
+            - *0* - **FIX** - fix power supply
+            - *1* - **VAR** - var power supply
+            - *3* - **EXT** - ext power supply
+        - **eFuse** - 8 bytes of hexadecimal representation of the eFuse. This
+        item is available only when *eFuseEditable* has value true. For more
+        information about *eFuseEditable* item check get /ports or
+        get /ports/{portId}  
+          - **type** - string
+        - **clampSelection** - Choose specific clamp. This item is available
+        only when *clampSelectionAvailable* has value true. For more information
+        about *clampSelectionAvailable* item check get /ports or
+        get /ports/{portId}
+          - **type** - string (enumerate)
+            - *30* - clamp 30
+            - *30b* - clamp 30B
+        - **uMessStatus** - uMess connection status. This item is available
+        only when *uMessAvailable* has value true. For more information about
+        *uMessAvailable* item check get /ports or get /ports/{portId}. **Change
+        of this value to *true* will change *powerSupplyId* to *OFF* (value -1).
+        This item has higher priority than *powerSupplyId*.**
+          - **type** - boolean
+            - *true* - Connect port to uMess
+            - *false* - Disconnect port from uMess.
+      parameters:
+        - name: portId
+          in: path
+          required: true
+          example: 1
+          description: |
+            ID of the concerned port.
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/portUpdate"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/portUpdateResp"
+        "400":
+          $ref: "#/components/responses/Error"
+        "500":
+          $ref: "#/components/responses/Error"
+
+  /subnets/{portId}:
+    get:
+      summary: Get all subnets
+      operationId: "getSubnets"
+      description: |
+        Returns a list of all subnets with their statuses. Each subnet entry includes:
+        - **name** - The name or identifier of the subnet.
+          - **type** - string
+        - **isActive** - Status indicating whether the subnet is active.
+          - **type** - boolean
+            - *true* - The subnet is active.
+            - *false* - The subnet is not active.
+      parameters:
+        - name: portId
+          in: path
+          required: true
+          example: 1
+          description: |
+            ID of the concerned port.
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                items:
+                  $ref: "#/components/schemas/subnetsInfo"
+                example:
+                  "fahren": false
+                  "Fahrzeug_wecken": true
+
+  /powerSupplies:
+    get:
+      summary: Get power supply information
+      description: |
+        Returns information of the connected power supplies such as name,
+        measured voltage and measured current as a list of the built-in power
+        supplies. The standard power supply, which is always buil
+        -in the test rack, is called "fix". As separate options, 
+        up to two additional power supplies canbeintegrated. 
+        On the one hand, a separated power supply for separation of the 
+        measurement devices, called "mes", on the other hand a variable
+        power supply, called "var", for which the voltage can be controlled
+        from the GUI and API. Finally, an external power supply "ext" can be
+        connected to the respective connectors at the test rack (compare manual instructions).
+      operationId: "getPowerSupplies"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/powerSupply"
+                maxItems: 4
+                minItems: 3
+        "500":
+          $ref: "#/components/responses/Error"
+
+  /powerSupplies/{powerSupplyId}:
+    put:
+      summary: Set controllable power supply voltage
+      description: |
+        Set voltage of the variable power supply. 
+        Only available if variable power supply is connected and Controllable - **isControllable** attribute is **true**.    
+        Set input value in range of **0 to 1800**.
+        Input Value = (Voltage * 100).
+        Example : for setting 12.5V, set input value 1250.
+      operationId: "setPowerSupply"
+      parameters:
+        - name: powerSupplyId
+          in: path
+          required: true
+          example: 1
+          schema:
+            type: integer
+          description: |
+            ID of the variable power supply. The assigned id can be read via API.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: integer
+              minimum: 0
+              maximum: 1800
+              description: |
+                The variable power supply should be set in range of 0 to 1800V.
+      responses:
+        "204":
+          description: OK
+        "500":
+          $ref: "#/components/responses/ERR_CODE500"
+        "400":
+          $ref: "#/components/responses/ERR_CODE400"
+
+  /speaker/mute:
+    get:
+      summary: Get speaker mute status
+      description: |
+        Returns the mute status of speakers.
+      operationId: "getSpeakerMuteStatus"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: boolean
+                description: |
+                    Returns the speaker mute state
+                    - *true* - Speakers are muted
+                    - *false* - Speakers are not muted
+        "500":
+          $ref: "#/components/responses/Error"
+
+    post:
+      summary: Set speaker mute status
+      description: |
+        Toggles the mute state. If the speakers are muted it will be unmuted and vice versa.
+        The new mute state (true or false) is returned.
+      operationId: "setSpeakerMuteStatus"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: boolean
+                description: |
+                    Returns the new speaker mute state
+                    - *true* - Speakers are muted
+                    - *false* - Speakers are not muted
+        "500":
+          $ref: "#/components/responses/Error"
+
+    put:
+      summary: Set speaker mute status
+      description: |
+        Set mute status. If status was changed or already is on mute status then true is returned.
+      operationId: "putSpeakerMuteStatus"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: boolean
+                description: |
+                    Returns true if mute state is set, otherwise false
+        "500":
+          $ref: "#/components/responses/Error"
+
+  /speaker/unmute:
+    put:
+      summary: Set speaker umute status
+      description: |
+        Set unmute status. If status was changed or already is on unmute status then true is returned.
+      operationId: "putSpeakerUnmuteStatus"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: boolean
+                description: |
+                    Returns true if unmute state is set, otherwise false
+        "500":
+          $ref: "#/components/responses/Error"
+
+  /speaker/device:
+    get:
+      summary: Get speaker
+      operationId: getSpeaker
+      description: |
+        Informs about device connected to audio output.
+      responses:
+        "200":
+          description: Ok
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/speaker"
+        "500":
+          $ref: "#/components/responses/Error"
+
+    put:
+      summary: Set speaker
+      operationId: setSpeaker
+      description: |
+        Set device connected to audio output.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/speaker"
+      responses:
+        "200":
+          description: Ok
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/speaker"
+        "500":
+          $ref: "#/components/responses/Error"
+
+  # /car_brake:
+  #   get:
+  #     summary: Get Car Brake state
+  #     operationId: getCarBrake
+  #     description: |
+  #       Return the status of the car brake.
+  #     responses:
+  #       "200":
+  #         description: Ok
+  #         content:
+  #           application/json:
+  #             schema:
+  #               $ref: "#/components/schemas/carbrake"
+  #       "500":
+  #         $ref: "#/components/responses/Error"
+
+  #   put:
+  #     summary: Set car brake 
+  #     operationId: setCarBrake
+  #     description: |
+  #       Sets the device car brake state to on 
+  #     requestBody:
+  #       required: true
+  #       content:
+  #         application/json:
+  #           schema:
+  #             $ref: "#/components/schemas/carbrake"
+  #     responses:
+  #       "200":
+  #         description: Ok
+  #         content:
+  #           application/json:
+  #             schema:
+  #               $ref: "#/components/schemas/carbrake"
+  #       "500":
+  #         $ref: "#/components/responses/Error"
+
+  # /drive_readiness:
+  #   get:
+  #     summary: Get Drive Readiness state
+  #     operationId: getDriveReadiness
+  #     description: |
+  #       Returns the status of drive readiness
+  #     responses:
+  #       "200":
+  #         description: Ok
+  #         content:
+  #           application/json:
+  #             schema:
+  #               $ref: "#/components/schemas/drivereadiness"
+  #       "500":
+  #         $ref: "#/components/responses/Error"
+
+  #   put:
+  #     summary: Set Drive Readiness state
+  #     operationId: setDriveReadiness
+  #     description: |
+  #       Set the drive readiness state
+  #     requestBody:
+  #       required: true
+  #       content:
+  #         application/json:
+  #           schema:
+  #             $ref: "#/components/schemas/drivereadiness"
+  #     responses:
+  #       "200":
+  #         description: Ok
+  #         content:
+  #           application/json:
+  #             schema:
+  #               $ref: "#/components/schemas/drivereadiness"
+  #       "500":
+  #         $ref: "#/components/responses/Error"
+
+  # /sendTelnetCommand:
+    
+  #   post:
+  #     summary: Sends single Telnet command 
+  #     operationId: sendTelnetCommand
+  #     description: |
+  #       Sends plain-text string containing command for vCar daemon 
+  #     requestBody:
+  #       required: true
+  #       content:
+  #         application/json:
+  #           schema:
+  #               type: string
+  #           example:
+  #             "StatusDriving.statusDrivingData.statusBrakingDriver.actuationBrakePedalBrakeLightByDriver=1"
+    
+  #     responses:
+  #       "200":
+  #         description: Ok
+  #         content:
+  #           application/json:
+  #             schema:
+  #               type: string
+  #       "500":
+  #         $ref: "#/components/responses/Error"
+
+  /microphone:
+    get:
+      summary: Get connected microphone
+      operationId: getMicrophone
+      description: |
+        Informs about device connected to audio input.
+      responses:
+        "200":
+          description: Ok
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/microphone"
+        "500":
+          $ref: "#/components/responses/Error"
+
+    put:
+      summary: Set microphone
+      operationId: setMicrophone
+      description: |
+        Set device connected to audio input.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/microphone"
+      responses:
+        "200":
+          description: Ok
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/microphone"
+        "500":
+          $ref: "#/components/responses/Error"
+
+  /startStop:
+    post:
+      summary: Start-Stop Button
+      operationId: startStop
+      description: |
+        This method simulate pressing start/stop button. Triggered action of this request depends 
+        of internal state of PWF state machine  
+      responses:
+        "204":
+          description: Ok
+        "500":
+          $ref: "#/components/responses/Error"
+
+  /clampMode:
+    get:
+      summary: Get clamp mode
+      description: |
+        Returns the clamp mode Manual or Auto. In manual mode the clamps can be set by the user,
+        in Auto mode the clamps are controlled by the Auto. If Auto mode is set at least clamp 30
+        will be set to on, that Auto has supply.
+      operationId: getClampMode
+      responses:
+        "200":
+          description: Ok
+          content:
+            application/json:
+              schema:
+                type: string
+                description: |
+                    Returns the clamp mode:
+                    - *Manual* - The user can control clamp 30, 30b and 30f via GUi or API
+                    - *Auto* - The Auto controls the clamps automatically.
+                enum:
+                  - "Auto"
+                  - "Manual"
+        "500":
+          $ref: "#/components/responses/Error"
+
+    put:
+      summary: Set clamp mode
+      description: |
+        Set the clamp mode to Manual or Auto. In manual mode the clamps can be set by the user,
+        in Auto mode the clamps are controlled by the Auto. If Auto mode is set at least clamp 30
+        will be set to on, that Auto has supply. The new clampMode is returned.
+      operationId: setClampMode
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: string
+              description: |
+                The clampMode that should be set:
+                - *Manual* - The user can control clamp 30, 30b and 30f via GUI or API
+                - *Auto* - The Auto controls the clamps automatically.
+              enum:
+                - "Auto"
+                - "Manual"
+      responses:
+        "200":
+          description: Ok
+          content:
+            application/json:
+              schema:
+                type: string
+                description: |
+                    Returns the new clamp mode:
+                    - *Manual* - The user can control clamp 30, 30b and 30f via GUI or API
+                    - *Auto* - The Auto controls the clamps automatically.
+                enum:
+                  - "Auto"
+                  - "Manual"
+        "500":
+          $ref: "#/components/responses/Error"
+
+  /clamps/all:
+    get:
+      summary: Get status of all clamps and clamp mode
+      description: |
+        Returns the state of clamp 30, 30b and 30f as well as the clampMode (compare API request clampMode)
+      operationId: getAllClamps
+      responses:
+        "200":
+          description: Ok
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  30:
+                    $ref: "#/components/schemas/clamp"
+                  30b:
+                    $ref: "#/components/schemas/clamp"
+                  30f:
+                    $ref: "#/components/schemas/clamp"
+                  clampMode:
+                    type: string
+                    description: |
+                        Clamp mode:
+                        - *Manual* - The user can control clamp 30, 30b and 30f via GUI or API
+                        - *Auto* - The Auto controls the clamps automatically.
+                    enum:
+                      - Manual
+                      - Auto
+                required:
+                  - "30"
+                  - "30b"
+                  - "30f"
+                  - "clampMode"
+
+  /clamps/30:
+    get:
+      summary: Get status of clamp 30
+      description: |
+        Returns the state of clamp 30. Can be on (power supply connected) or off (no power supply connected)
+      operationId: getClamp30
+      responses:
+        "200":
+          description: Ok
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/clamp"
+        "500":
+          $ref: "#/components/responses/Error"
+
+    put:
+      summary: Set status of clamp 30
+      description: |
+        Set the state of clamp 30. The clamp can be set to on (power supply connected)
+        or off (no power supply connected)
+      operationId: setClamp30
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/clamp"
+      responses:
+        "200":
+          description: Ok
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/clamp"
+        "500":
+          $ref: "#/components/responses/Error"
+
+  /clamps/30b:
+    get:
+      summary: Get status of clamp 30b
+      description: |
+        Returns the state of clamp 30b. Can be on (power supply connected)
+        or off (no power supply connected)
+      operationId: getClamp30b
+      responses:
+        "200":
+          description: Ok
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/clamp"
+        "500":
+          $ref: "#/components/responses/Error"
+
+    put:
+      summary: Set status of clamp 30b
+      description: |
+        Set the state of clamp 30b. The clamp can be set to on (power supply connected)
+        or off (no power supply connected)
+      operationId: setClamp30b
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/clamp"
+      responses:
+        "200":
+          description: Ok
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/clamp"
+        "500":
+          $ref: "#/components/responses/Error"
+
+  /clamps/30f:
+    get:
+      summary: Get status of clamp 30f
+      operationId: getClamp30f
+      description: |
+        Returns the state of clamp 30f. Can be on (power supply connected)
+        or off (no power supply connected)
+      responses:
+        "200":
+          description: Ok
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/clamp"
+        "500":
+          $ref: "#/components/responses/Error"
+
+    put:
+      summary: Set status of clamp 30f
+      description: |
+        Set the state of clamp 30f. The clamp can be set to on (power supply connected)
+        or off (no power supply connected)
+      operationId: setClamp30f
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/clamp"
+      responses:
+        "200":
+          description: Ok
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/clamp"
+        "500":
+          $ref: "#/components/responses/Error"
+
+  /temperature:
+    get:
+      summary: Get temperature
+      description: |
+        Returns the temperature of the exterior temperature sensor.
+      operationId: getTemperature
+      responses:
+        "200":
+          description: Ok
+          content:
+            application/json:
+              schema:
+                type: integer
+                minimum: -40
+                maximum: 50
+                description: |
+                    Temperature returned from the exterior temperature sensor in
+                    degrees Celsius (range -40 - 50°C)
+        "500":
+          $ref: "#/components/responses/Error"
+
+    put:
+      summary: Set temperature
+      description: |
+        Set the temperature of the exterior temperature sensor. The newly set temperature is returned.
+      operationId: setTemperature
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: integer
+              minimum: -40
+              maximum: 50
+              description: |
+                Set the exterior temperature to this value in 
+                degrees Celsius (range -40 - 50°C)
+      responses:
+        "200":
+          description: Ok
+          content:
+            application/json:
+              schema:
+                type: integer
+                minimum: -40
+                maximum: 50
+                description: |
+                    Returns the newly set temperature of the exterior temperature sensor in
+                    degrees Celsius (range -40 - 80°C)
+        "500":
+          $ref: "#/components/responses/Error"
+
+  /IPBeFuseValue:
+    get:
+      summary: Get IPB's current eFuse value
+      description: |
+        Returns 8 bytes hexadecimal representaion of IPB's eFuse value.
+      responses:
+        "200":
+          description: Ok
+          content:
+            application/json:
+              schema:
+                type: string
+                description: |
+                    eFuse value (hexstring)
+                example:
+                  "0F123456789ABCD"
+        "500":
+          $ref: "#/components/responses/Error"
+
+  /getPwfCode:
+    get:
+      summary: Get PWFCode
+      operationId: getPwfCode
+      description: |
+        Returns PWF raw code. 
+      responses:
+        "200":
+          description: Ok
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/pwfCode"
+        "500":
+          $ref: "#/components/responses/ERR_CODE500"
+        "400":
+          $ref: "#/components/responses/ERR_CODE400"
+
+  /getPwfMode:
+    get:
+      summary: Get PWFMode
+      operationId: getPwfMode
+      description: |
+        Returns LED status of the PWF. 
+      responses:
+        "200":
+          description: Ok
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  "parken":
+                    $ref: "#/components/schemas/pwfModes"
+                  "wohnen":
+                    $ref: "#/components/schemas/pwfModes"
+                  "fahren":
+                    $ref: "#/components/schemas/pwfModes"
+
+        "500":
+          $ref: "#/components/responses/ERR_CODE500"
+        "400":
+          $ref: "#/components/responses/ERR_CODE400"
+
+  /setPwfMode:
+    post:
+      summary: set PWFMode
+      operationId: setPWFMode
+      description: |
+        Set new pwf code. The code depends on the specific customer device.
+        - **SP21**
+          - **1** *KOM_PARKING_BN_NOK*
+          - **2** *KOM_PARKING_BN_OK*
+          - **3** *CUSTOMER_NOT_IN_VEHICLE*
+          - **5** *LIVING*
+          - **7** *PAD*
+          - **10** *DRIVING*
+        - **SP25**
+          - **0** *KOM_PARKING_BN_NOK*
+          - **1** *KOM_PARKING_BN_OK*
+          - **2** *CUSTOMER_NOT_IN_VEHICLE*
+          - **5** *LIVING*
+          - **7** *PAD*
+          - **10** *DRIVING*    **[This mode is not implemented]**
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: integer
+              description: |
+                Raw PWF code in range 0..15.
+              minimum: 0
+              maximum: 15
+      responses:
+        "200":
+          description: Ok
+          content:
+            application/json:
+              schema:
+                type: integer
+                description: |
+                    New set PWF code.
+                minimum: 0
+                maximum: 15
+        "500":
+          $ref: "#/components/responses/ERR_CODE500"
+        "400":
+          $ref: "#/components/responses/ERR_CODE400"
+
+  /CAN2BCP:
+    get:
+      summary: Get CAN2BCP
+      operationId: getCAN2BCP
+      description: |
+        Returns CAN to BCP connection status.
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CAN2BCP"
+
+        "500":
+          $ref: "#/components/responses/Error"
+
+    put:
+      summary: Set CAN2BCP
+      operationId: setCAN2BCP
+      description: |
+        Set CAN to BCP connection status.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CAN2BCP"
+      responses:
+        "200":
+          description: |
+            New set CAN2BCP status.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CAN2BCP"
+        "500":
+          $ref: "#/components/responses/Error"
+
+  /IOs:
+    get:
+      summary: Get all IOs
+      operationId: "getIOs"
+      description: |
+        Get list of I/O pins status. This list contains 7 IO status items.
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ioGetAll"
+                maxItems: 7
+                minItems: 7
+        "500":
+          $ref: "#/components/responses/Error"
+
+  /IOs/{ID}:
+    get:
+      summary: Get IO
+      operationId: "getIO"
+      description: |
+          # Value description
+          - **4**  - Digital Output 1
+          - **5**  - Digital Output 2
+          - **18** - Relay 1
+          - **19** - Relay 2
+          - **24** - Relay 3
+          - **25** - Relay 4
+          - **29** - Bonnet
+      parameters:
+        - name: ID
+          in: path
+          required: true
+          example: 1
+          schema:
+            $ref: "#/components/schemas/ioEnum"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IO"
+        "500":
+          $ref: "#/components/responses/Error"
+
+    put:
+      summary: Set IO
+      operationId: "putIO"
+      description: |
+          # Value description
+          - **4**  - Digital Output 1
+          - **5**  - Digital Output 2
+          - **18** - Relay 1
+          - **19** - Relay 2
+          - **24** - Relay 3
+          - **25** - Relay 4
+          - **29** - Bonnet
+      parameters:
+        - name: ID
+          in: path
+          required: true
+          example: 1
+          schema:
+            $ref: "#/components/schemas/ioEnum"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IO"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IO"
+        "500":
+          $ref: "#/components/responses/Error"
+
+  /ethernet_WakeUp:
+    post:
+      summary: Ethernet Wake up
+      operationId: ethernet_WakeUp
+      description: |
+        Changes Ethernet WakeUp pin state to high for 500ms after
+        this time state returns to low state.
+      responses:
+        "204":
+          description: Ok
+        "500":
+          $ref: "#/components/responses/Error"
+
+  /OBD_Eth_WakeUp:
+    get:
+      summary: Get OBD Eth WakeUp
+      operationId: "getOBD_Eth_WakeUp"
+      description: |
+        Returns OBD Eth WakeUp pin status.
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: string
+                enum:
+                  - "high"
+                  - "low"
+        "500":
+          $ref: "#/components/responses/Error"
+    put:
+      summary: OBD Eth WakeUp
+      operationId: "OBD_Eth_WakeUp"
+      description: |
+        Returns OBD Eth WakeUp pin status.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: string
+              enum:
+                - "high"
+                - "low"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: string
+                enum:
+                  - "high"
+                  - "low"
+        "500":
+          $ref: "#/components/responses/Error"
+
+  /CAN0:
+    get:
+      summary: Get name of CAN0
+      operationId: getCAN0
+      description: |
+        Returns name of CAN bus assigned to CAN0.
+      responses:
+        "200":
+          description: Ok
+          content:
+            application/json:
+              schema:
+                type: string
+              example: "Example name"
+        "500":
+          $ref: "#/components/responses/Error"
+
+    put:
+      summary: Set name of CAN0
+      operationId: setCAN0
+      description: |
+        Assignes name of the CAN0 bus. This value will be persisted.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: string
+            example: "Example name"
+      responses:
+        "200":
+          description: Ok
+          content:
+            application/json:
+              schema:
+                type: string
+              example: "Example name"
+        "500":
+          $ref: "#/components/responses/Error"
+
+  /CAN0/Messages:
+    get:
+      summary: Get CAN Messages
+      operationId: "getCAN0Messages"
+      description: |
+        Returns list of messages prepared for this CAN bus.
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/canMessage"
+        "500":
+          $ref: "#/components/responses/Error"
+
+  /CAN0/Messages/{index_no}:
+    get:
+      summary: Get CAN Message
+      operationId: "getCAN0Message"
+      description: |
+        Returns CAN message with specific identifier.
+      parameters:
+        - name: index_no
+          in: path
+          required: true
+          example: 1
+          description: |
+            Identifier of the message.
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/canMessage"
+        "500":
+          $ref: "#/components/responses/Error"
+
+    put:
+      summary: Set CAN Message
+      operationId: "putCAN0Message"
+      description: |
+        Create new or update existing CAN message.
+      parameters:
+        - name: index_no
+          in: path
+          required: true
+          example: 1
+          description: |
+            Unique identifier of the message. If there is message with this id,
+            then the message will be updated. If value is 0 then new message
+            will be created and id will be generated. Otherwise error will be 
+            returned.
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/canMessage"
+      responses:
+        "204":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: string
+              example: ""
+        "500":
+          $ref: "#/components/responses/Error"
+
+  /CAN0/Messages/{index_no}/Start:
+    post:
+      summary: Start running of cyclic CAN message
+      operationId: startCan0Message,
+      description: |
+        Start sending cyclic message or send message once if this is not cyclic.
+      parameters:
+        - name: index_no
+          in: path
+          required: true
+          example: 1
+          description: |
+            Unique identifier of the message.
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Ok
+        "423":
+          description: Message scheduler busy
+        "500":
+          $ref: "#/components/responses/Error"
+
+  /CAN0/Messages/{index_no}/Stop:
+    post:
+      summary: Stop running of cyclic CAN message
+      operationId: stopCan0Message
+      description: |
+        Stop sending cyclic message.
+      parameters:
+        - name: index_no
+          in: path
+          required: true
+          example: 1
+          description: |
+            Unique identifier of the message.
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Ok
+        "500":
+          $ref: "#/components/responses/Error"
+
+  /CAN0/Messages/{index_no}/Delete:
+    post:
+      summary: Delete CAN message
+      operationId: deleteCan0Message
+      description: |
+        Deletes the message from list of this CAN bus.
+      parameters:
+        - name: index_no
+          in: path
+          required: true
+          example: 1
+          description: |
+            Unique identifier of the message.
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Ok
+        "500":
+          $ref: "#/components/responses/Error"
+
+  /CAN1:
+    get:
+      summary: Get name of CAN1
+      operationId: getCAN1
+      description: |
+        Returns name of CAN bus assigned to CAN1.
+      responses:
+        "200":
+          description: Ok
+          content:
+            application/json:
+              schema:
+                type: string
+              example: "Example name"
+        "500":
+          $ref: "#/components/responses/Error"
+
+    put:
+      summary: Set name of CAN1
+      operationId: setCAN1
+      description: |
+        Assignes name of the CAN1 bus. This value will be persisted.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: string
+            example: "Example name"
+      responses:
+        "200":
+          description: Ok
+          content:
+            application/json:
+              schema:
+                type: string
+              example: "Example name"
+        "500":
+          $ref: "#/components/responses/Error"
+
+  /CAN1/Messages:
+    get:
+      summary: Get CAN Messages
+      operationId: "getCAN1Messages"
+      description: |
+        Returns list of messages prepared for this CAN bus.
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/canMessage"
+        "500":
+          $ref: "#/components/responses/Error"
+
+  /CAN1/Messages/{index_no}:
+    get:
+      summary: Get CAN Message
+      operationId: "getCAN1Message"
+      description: |
+        Returns CAN message with specific identifier.
+      parameters:
+        - name: index_no
+          in: path
+          required: true
+          example: 1
+          description: |
+            Identifier of the message.
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/canMessage"
+        "500":
+          $ref: "#/components/responses/Error"
+
+    put:
+      summary: Set CAN Message
+      operationId: "putCAN1Message"
+      description: |
+        Create new or update existing CAN message.
+      parameters:
+        - name: index_no
+          in: path
+          required: true
+          example: 1
+          description: |
+            Unique identifier of the message. If there is message with this id,
+            then the message will be updated. If value is 0 then new message
+            will be created and id will be generated. Otherwise error will be 
+            returned.
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/canMessage"
+      responses:
+        "204":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: string
+              example: ""
+        "500":
+          $ref: "#/components/responses/Error"
+
+  /CAN1/Messages/{index_no}/Start:
+    post:
+      summary: Start running of cyclic CAN message
+      operationId: startCan1Message
+      description: |
+        Start sending cyclic message or send message once if this is not cyclic.
+      parameters:
+        - name: index_no
+          in: path
+          required: true
+          example: 1
+          description: |
+            Unique identifier of the message.
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Ok
+        "423":
+          description: Message scheduler busy
+        "500":
+          $ref: "#/components/responses/Error"
+
+  /CAN1/Messages/{index_no}/Stop:
+    post:
+      summary: Stop running of cyclic CAN message
+      operationId: stopCan1Message
+      description: |
+        Stop sending cyclic message.
+      parameters:
+        - name: index_no
+          in: path
+          required: true
+          example: 1
+          description: |
+            Unique identifier of the message.
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Ok
+        "500":
+          $ref: "#/components/responses/Error"
+
+  /CAN1/Messages/{index_no}/Delete:
+    post:
+      summary: Delete CAN message
+      operationId: deleteCan1Message
+      description: |
+        Deletes the message from list of this CAN bus.
+      parameters:
+        - name: index_no
+          in: path
+          required: true
+          example: 1
+          description: |
+            Unique identifier of the message.
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Ok
+        "500":
+          $ref: "#/components/responses/Error"
+
+  /CAN2:
+    get:
+      summary: Get name of CAN2
+      operationId: getCAN2
+      description: |
+        Returns name of CAN bus assigned to CAN2.
+      responses:
+        "200":
+          description: Ok
+          content:
+            application/json:
+              schema:
+                type: string
+              example: "Example name"
+        "500":
+          $ref: "#/components/responses/Error"
+
+    put:
+      summary: Set name of CAN2
+      operationId: setCAN2
+      description: |
+        Assignes name of the CAN2 bus. This value will be persisted.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: string
+            example: "Example name"
+      responses:
+        "200":
+          description: Ok
+          content:
+            application/json:
+              schema:
+                type: string
+              example: "Example name"
+        "500":
+          $ref: "#/components/responses/Error"
+
+  /CAN2/Messages:
+    get:
+      summary: Get CAN Messages
+      operationId: "getCAN2Messages"
+      description: |
+        Returns list of messages prepared for this CAN bus.
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/canMessage"
+        "500":
+          $ref: "#/components/responses/Error"
+
+  /CAN2/Messages/{index_no}:
+    get:
+      summary: Get CAN Message
+      operationId: "getCAN2Message"
+      description: |
+        Returns CAN message with specific identifier.
+      parameters:
+        - name: index_no
+          in: path
+          required: true
+          example: 1
+          description: |
+            Identifier of the message.
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/canMessage"
+        "500":
+          $ref: "#/components/responses/Error"
+
+    put:
+      summary: Set CAN Message
+      operationId: "putCAN2Message"
+      description: |
+        Create new or update existing CAN message.
+      parameters:
+        - name: index_no
+          in: path
+          required: true
+          example: 1
+          description: |
+            Unique identifier of the message. If there is message with this id,
+            then the message will be updated. If value is 0 then new message
+            will be created and id will be generated. Otherwise error will be 
+            returned.
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/canMessage"
+      responses:
+        "204":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: string
+              example: ""
+        "500":
+          $ref: "#/components/responses/Error"
+
+  /CAN2/Messages/{index_no}/Start:
+    post:
+      summary: Start running of cyclic CAN message
+      operationId: startCan2Message
+      description: |
+        Start sending cyclic message or send message once if this is not cyclic.
+      parameters:
+        - name: index_no
+          in: path
+          required: true
+          example: 1
+          description: |
+            Unique identifier of the message.
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Ok
+        "423":
+          description: Message scheduler busy
+        "500":
+          $ref: "#/components/responses/Error"
+
+  /CAN2/Messages/{index_no}/Stop:
+    post:
+      summary: Stop running of cyclic CAN message
+      operationId: stopCan2Message
+      description: |
+        Stop sending cyclic message.
+      parameters:
+        - name: index_no
+          in: path
+          required: true
+          example: 1
+          description: |
+            Unique identifier of the message.
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Ok
+        "500":
+          $ref: "#/components/responses/Error"
+
+  /CAN2/Messages/{index_no}/Delete:
+    post:
+      summary: Delete CAN message
+      operationId: deleteCan2Message
+      description: |
+        Deletes the message from list of this CAN bus.
+      parameters:
+        - name: index_no
+          in: path
+          required: true
+          example: 1
+          description: |
+            Unique identifier of the message.
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Ok
+        "500":
+          $ref: "#/components/responses/Error"
+  /CAN3:
+    get:
+      summary: Get name of CAN3
+      operationId: getCAN3
+      description: |
+        Returns name of CAN bus assigned to CAN3.
+      responses:
+        "200":
+          description: Ok
+          content:
+            application/json:
+              schema:
+                type: string
+              example: "Example name"
+        "500":
+          $ref: "#/components/responses/Error"
+
+    put:
+      summary: Set name of CAN3
+      operationId: setCAN3
+      description: |
+        Assignes name of the CAN3 bus. This value will be persisted.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: string
+            example: "Example name"
+      responses:
+        "200":
+          description: Ok
+          content:
+            application/json:
+              schema:
+                type: string
+              example: "Example name"
+        "500":
+          $ref: "#/components/responses/Error"
+
+  /CAN3/Messages:
+    get:
+      summary: Get CAN Messages
+      operationId: "getCAN3Messages"
+      description: |
+        Returns list of messages prepared for this CAN bus.
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/canMessage"
+        "500":
+          $ref: "#/components/responses/Error"
+
+  /CAN3/Messages/{index_no}:
+    get:
+      summary: Get CAN Message
+      operationId: "getCAN3Message"
+      description: |
+        Returns CAN message with specific identifier.
+      parameters:
+        - name: index_no
+          in: path
+          required: true
+          example: 1
+          description: |
+            Identifier of the message.
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/canMessage"
+        "500":
+          $ref: "#/components/responses/Error"
+
+    put:
+      summary: Set CAN Message
+      operationId: "putCAN3Message"
+      description: |
+        Create new or update existing CAN message.
+      parameters:
+        - name: index_no
+          in: path
+          required: true
+          example: 1
+          description: |
+            Unique identifier of the message. If there is message with this id,
+            then the message will be updated. If value is 0 then new message
+            will be created and id will be generated. Otherwise error will be 
+            returned.
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/canMessage"
+      responses:
+        "204":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: string
+              example: ""
+        "500":
+          $ref: "#/components/responses/Error"
+
+  /CAN3/Messages/{index_no}/Start:
+    post:
+      summary: Start running of cyclic CAN message
+      operationId: startCan3Message
+      description: |
+        Start sending cyclic message or send message once if this is not cyclic.
+      parameters:
+        - name: index_no
+          in: path
+          required: true
+          example: 1
+          description: |
+            Unique identifier of the message.
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Ok
+        "423":
+          description: Message scheduler busy
+        "500":
+          $ref: "#/components/responses/Error"
+
+  /CAN3/Messages/{index_no}/Stop:
+    post:
+      summary: Stop running of cyclic CAN message
+      operationId: stopCan3Message
+      description: |
+        Stop sending cyclic message.
+      parameters:
+        - name: index_no
+          in: path
+          required: true
+          example: 1
+          description: |
+            Unique identifier of the message.
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Ok
+        "500":
+          $ref: "#/components/responses/Error"
+
+  /CAN3/Messages/{index_no}/Delete:
+    post:
+      summary: Delete CAN message
+      operationId: deleteCan3Message
+      description: |
+        Deletes the message from list of this CAN bus.
+      parameters:
+        - name: index_no
+          in: path
+          required: true
+          example: 1
+          description: |
+            Unique identifier of the message.
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Ok
+        "500":
+          $ref: "#/components/responses/Error"
+
+  /userSettings/save:
+    post:
+      summary: Save user settings
+      operationId: saveUserSettings
+      description: |
+        Persists CAN buses names and lists of CAN messages for all buses.
+      responses:
+        "204":
+          description: OK
+        "500":
+          $ref: "#/components/responses/Error"
+
+  /userSettings/apply:
+    post:
+      summary: Apply user settings
+      operationId: applyUserSettings
+      description: |
+        Restore CAN buses names and lists of CAN messages for all buses from files.
+      responses:
+        "204":
+          description: OK
+        "500":
+          $ref: "#/components/responses/Error"
+
+  /userSettings/reset:
+    post:
+      summary: Reset user settings
+      operationId: resetUserSettings
+      description: |
+        Reset CAN buses names and lists of CAN messages for all buses.
+      responses:
+        "204":
+          description: OK
+        "500":
+          $ref: "#/components/responses/Error"
+
+  /eCall:
+    post:
+      summary: send eCall
+      operationId: sendECall
+      description: |
+        Changes eCall pin state to high for 1s after
+        this time state returns to low state.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ecall"
+      responses:
+        "204":
+          description: OK
+        "500":
+          $ref: "#/components/responses/Error"
+
+  /autoEcall/On:
+    post:
+      summary: start auto eCall
+      operationId: autoECallOn
+      description: |
+        Starts sending crash signal.
+        If Payload is a Hex value then it is saved and send.
+        If payload is empty then saved value will be send. 
+        If Payload is "---", default value is restored and send.
+        If payload is "trash" (no hex, not "---" and not empty) error message will be response.
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/crashsignal"
+      responses:
+        "204":
+          description: OK
+        "500":
+          $ref: "#/components/responses/Error"
+
+  /autoEcall/Off:
+    post:
+      summary: stop auto eCall
+      operationId: autoECallOff
+      description: |
+        Stops sending cyclic eCall signal.
+      responses:
+        "204":
+          description: OK
+        "500":
+          $ref: "#/components/responses/Error"
+
+  /aliveMsg/On:
+    post:
+      summary: start sending crash code
+      operationId: crashEventOn
+      description: |
+        Starts sending cyclic crash signal.
+      responses:
+        "204":
+          description: OK
+        "500":
+          $ref: "#/components/responses/Error"
+
+  /aliveMsg/Off:
+    post:
+      summary: stop sending crash code
+      operationId: crashEventOff
+      description: |
+        Stops sending cyclic crash signal.
+      responses:
+        "204":
+          description: OK
+        "500":
+          $ref: "#/components/responses/Error"
+
+  /getMaydayStatus:
+    get:
+      summary: get Mayday Status
+      operationId: getMaydayStatus
+      description: |
+        Returns current Mayday status.
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/mayday"
+        "500":
+          $ref: "#/components/responses/Error"
+
+  /internalEcall/Connect:
+    post:
+      summary: connect internal Ecall
+      operationId: connectInternalEcall
+      description: |
+        Change state of internal eCall to connect.
+      responses:
+        "204":
+          description: OK
+        "500":
+          $ref: "#/components/responses/Error"
+
+  /internalEcall/Disconnect:
+    post:
+      summary: disconnect internal Ecall
+      operationId: disconnectInternalEcall
+      description: |
+        Change state of internal eCall to disconnect.
+      responses:
+        "204":
+          description: OK
+        "500":
+          $ref: "#/components/responses/Error"
+
+  /internalEcall/Status:
+    get:
+      summary: info if internal Ecall status is connected
+      operationId: getInternalEcallConnected
+      description: |
+        Returns state of internal eCall.
+        - *true* - connected
+        - *false* - disconnected
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: boolean
+        "500":
+          $ref: "#/components/responses/Error"
+
+  /getSystemInfo:
+    get:
+      summary: get System Information
+      operationId: getSystemInformation
+      description: |
+        Returns list of crucial information about system of the testbench.
+        Each item in the list contains:
+        - *name* - name of the item
+        - *value* - value of the item
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/sysInfoElem"
+        "500":
+          $ref: "#/components/responses/Error"
+
+  /reboot:
+    post:
+      summary: reboot system
+      operationId: reboot
+      description: |
+        Reboot testbench. Before this all ports will be turned off. This may take several seconds.
+      responses:
+        "204":
+          description: OK
+        "500":
+          $ref: "#/components/responses/Error"
+
+  /factory_reset:
+    post:
+      summary: factory reset
+      operationId: factory_reset
+      description: |
+        Resets all persisted information to default values.
+      responses:
+        "204":
+          description: OK
+        "500":
+          $ref: "#/components/responses/Error"
+
+  /exportConfig:
+    get:
+      summary: get config
+      operationId: exportConfig
+      description: |
+        For Future Use.
+      responses:
+        "200":
+          description: OK
+        "500":
+          $ref: "#/components/responses/Error"
+
+  /importConfig:
+    post:
+      summary: send config
+      operationId: importConfig
+      description: |
+        For Future Use.
+      responses:
+        "200":
+          description: OK
+        "500":
+          $ref: "#/components/responses/Error"
+
+  /manuals:
+    get:
+      summary: get manuals
+      operationId: getManuals
+      description: |
+        Download manuals for testbench
+      responses:
+        "200":
+          description: |
+            Manuals compressed into zip file.
+          headers:
+            Content-Disposition:
+              schema:
+                type: string
+                format: binary
+                description: zip files
+                example: attachment; filename="manuals.zip"
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        "500":
+          $ref: "#/components/responses/Error"
+  /flaps:
+    get:
+      summary: Get status of flaps
+      description: |
+        Returns information about flaps.
+      operationId: "getFlaps"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  Bonnet:
+                    $ref: "#/components/schemas/flapStatus"
+                  Door DR:
+                    $ref: "#/components/schemas/flapStatus"
+                  Door DR rear:
+                    $ref: "#/components/schemas/flapStatus"
+                  Door PA:
+                    $ref: "#/components/schemas/flapStatus"
+                  Door PA rear:
+                    $ref: "#/components/schemas/flapStatus"
+                  Rear Screen:
+                    $ref: "#/components/schemas/flapStatus"
+                  Tailgate:
+                    $ref: "#/components/schemas/flapStatus"
+        "500":
+          $ref: "#/components/responses/Error"
+    put:
+      summary: Set Flaps
+      operationId: "putFlaps"
+      description: |
+        Updates flaps status. It is possible to change all, multiple or only one flap.
+        Even empty list is allowed, in this case nothing will be changed.
+        - *true* - high
+        - *false* - low
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/flaps"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: boolean
+        "500":
+          $ref: "#/components/responses/Error"
+
+  /servicepack:
+    get:
+      summary: Get Service Pack status
+      description: |
+        Returns information of Service Pack.
+      operationId: "getServicePack"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/servicePack"
+        "500":
+          $ref: "#/components/responses/Error"
+
+  /customtext:
+    get:
+      summary: Get custom text string
+      description: |
+        Returns any customer`s text.
+      operationId: "getCustomText"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/customText"
+        "500":
+          $ref: "#/components/responses/Error"
+    put:
+      summary: Set custom text string
+      operationId: "putCustomText"
+      description: |
+        Updates customer`s text.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/customText"
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Bad request
+          $ref: "#/components/responses/Error"
+        "404":
+          description: Resources are not available.
+          $ref: "#/components/responses/Error"
+        "500":
+          $ref: "#/components/responses/Error"
+
+  /isFlashmodeOn:
+    get:
+      summary: Get flashmode status
+      description: |
+        Returns whether flash mode is in progress.
+      operationId: isFlashmodeOn
+      responses:
+        "200":
+          description: |
+            - *true* - Flashmode is in progress
+            - *false* - Flashmode is not in progress
+          content:
+            application/json:
+              schema:
+                type: boolean
+        "500":
+          $ref: "#/components/responses/Error"
+
+  /flashmodeOn:
+    post:
+      summary: Start flashmode
+      operationId: flashmodeOn
+      description: |
+        This method starts flash mode. During this mode functionality of rest Api is limited.
+      responses:
+        "204":
+          description: Ok
+        "500":
+          $ref: "#/components/responses/Error"
+
+  /flashmodeOff:
+    post:
+      summary: Stop flashmode
+      operationId: flashmodeOff
+      description: |
+        This method stops flash mode.
+      responses:
+        "204":
+          description: Ok
+        "500":
+          $ref: "#/components/responses/Error"
+  
+  /triggerButton/{id}:
+    post:
+      summary: Trigger button with this id
+      operationId: triggerButton
+      description: |
+        Trigger button with this id.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          example: 1
+          description: |
+            Unique identifier of the button.
+          schema:
+            type: integer
+            enum:
+            - 1
+            - 2
+      responses:
+        "204":
+          description: Ok
+        "500":
+          $ref: "#/components/responses/Error"
+        "501":
+          $ref: "#/components/responses/Error"
+
+  # /bookedSlots:
+  #   get:
+  #     summary: Get details of all booked slots
+  #     description: |
+  #       Returns information of the booking detaits . with:
+  #       - **userId** - User name or email id of bench requester.
+  #         - **type** - string
+  #       - **status** - Information about the remote session status.
+  #         - **type** boolean
+  #           - *true* - remote session is active
+  #           - *false* - remote session is not active
+  #       - **tillTime** - The bench is reserved until this time.
+  #         - **type** - string
+  #       - **hardLock** - Information about type of reservation.
+  #         - **type** - boolean
+  #           - *true* - Bench is reserved exclusively; local user access blocked.
+  #           - *false* - Local user can access the bench.
+  #       - **usageReason** - Specifies the purpose or reason for which the bench is being used..
+  #         - **type** - string
+  #     operationId: "getBookedSlots"
+  #     responses:
+  #       "200":
+  #         description: OK
+  #         content:
+  #           application/json:
+  #             schema:
+  #               $ref: "#/components/schemas/bookBench"
+  #       "500":
+  #         $ref: "#/components/responses/Error"
+          
+  /benchBooking:
+    get:
+      summary: Get bench booking details of user        
+      operationId: "getbenchBooking"
+      description: |
+        Returns information of the booking detaits . with:
+        - **message** - Specifies the purpose or reason for which the bench is being used..
+          - **type** - string
+        - **status** - Information about the remote session status.
+          - **type** boolean
+            - *true* - remote session is active
+            - *false* - remote session is not active  
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/bookBench"
+        "400":
+          $ref: "#/components/responses/Error"
+        "500":
+          $ref: "#/components/responses/Error"
+
+    put:
+      summary: request bench booking or update booked details        
+      operationId: "putbenchBooking"
+      description: |
+        Returns information of the booking detaits . with:
+        - **message** - Specifies the purpose or reason for which the bench is being used..
+          - **type** - string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/bookBenchput"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/bookBenchput"
+        "404":
+          $ref: "#/components/responses/Error"
+        "500":
+          $ref: "#/components/responses/Error"
+    delete:
+      summary: request to relese bench booking.       
+      operationId: "deletebenchBooking"
+      description: |
+        Delete bench booking and unlock testbench.
+      responses:
+          "204":
+            description: Ok
+          "400":
+            description: Not booked yet
+            $ref: "#/components/responses/Error"
+  /time:
+    get:
+      summary: Get date and time of system        
+      operationId: "gettime"
+      description: |
+        Returns information of the system time . with:
+        - **utctime** - time in iso 8601 formate.
+          - **type** - string
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/timeElem"
+        "500":
+          $ref: "#/components/responses/Error"
+
+    put:
+      summary: set system time        
+      operationId: "puttime"
+      description: |
+        Set system time:
+        - **utctime** - time in iso 8601 formate.
+          - **type** - string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/timeElem"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/timeElem"
+        "204":
+          $ref: "#/components/responses/Error" 

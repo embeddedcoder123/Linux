@@ -1,0 +1,7 @@
+@unclutter -idle 0
+@lxpanel --profile LXDE-pi
+@pcmanfm --desktop --profile LXDE-pi
+@xset s off
+@xset -dpms
+@xset s noblank
+/usr/bin/chromium-browser --kiosk --incognito /IuK/bin/web/redirect.html
