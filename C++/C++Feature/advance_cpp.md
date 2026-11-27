@@ -4,6 +4,7 @@
     - [Rvalue references](#rvalue-references)
       - [Simple rule:](#simple-rule)
     - [Forwarding references](#forwarding-references)
+      - [Example code](#example-code)
     - [Variadic templates](#variadic-templates)
       - [Fold Expressions (C++17+)](#fold-expressions-c17)
     - [Initializer lists](#initializer-lists)
@@ -239,6 +240,9 @@ f(std::move(xr2)); // calls f(int&& x)
 See also: [`std::move`](#stdmove), [`std::forward`](#stdforward), [`forwarding references`](#forwarding-references).
 
 ### Forwarding references
+
+Forwarding references are needed in C++ because **sometimes we want to pass an argument to another function without changing whether it is an lvalue or an rvalue.**
+This is called perfect forwarding.
 - Also known (unofficially) as _universal references_. 
 - A forwarding reference is created with the syntax `T&&` where `T` is a template type parameter, or using `auto&&`. 
 This enables _perfect forwarding_: the ability to pass arguments while maintaining their value category (e.g. lvalues stay as lvalues, temporaries are forwarded as rvalues).
@@ -268,42 +272,153 @@ template <typename T>
 void f(T&& t) {
   // ...
 }
-
+```
+#### Example code
+```c++
 #include <iostream>
-#include <utility> // for std::forward
+#include <utility>
 
-// Template function with forwarding reference
-template <typename T>
-void wrapper(T&& arg) {
-    std::cout << "In wrapper, forwarding to process...\n";
-    process(std::forward<T>(arg)); // Forward to preserve value category
-}
-
-// Overloads of process
+// Overload 1: Accepts an lvalue
 void process(int& x) {
     std::cout << "Lvalue processed: " << x << "\n";
 }
 
+// Overload 2: Accepts an rvalue
 void process(int&& x) {
     std::cout << "Rvalue processed: " << x << "\n";
 }
 
-int main() {
-    
-int x = 0;
-wrapper(0); // rvalue T is int, deduces as f(int &&) => f(int&&)
-wrapper(x); // lvalue T is int&, deduces as f(int& &&) => f(int&)
+// T&& here is a FORWARDING REFERENCE.
+// Its actual reference type depends on the argument passed.
+template <typename T>
+void wrapper(T&& arg) {
 
-int& y = x;
-wrapper(y); lvalue // T is int&, deduces as f(int& &&) => f(int&)
+    std::cout << "In wrapper, forwarding to process...\n";
 
-int&& z = 0; // NOTE: `z` is an lvalue with type `int&&`.
-wrapper(z); // lvalue T is int&, deduces as f(int& &&) => f(int&)
-wrapper(std::move(z)); // rvalue T is int, deduces as f(int &&) => f(int&&)
+    // IMPORTANT:
+    // 'arg' is a NAMED VARIABLE.
+    // Therefore, the expression 'arg' is ALWAYS an LVALUE,
+    // even if its declared type is int&&.
     
-    return 0;
+    // process(arg);
+    // This ALWAYS calls process(int&), because arg is an lvalue.
+    // The original value category is lost here.
+
+    // std::forward<T>(arg) conditionally casts arg:
+    // If T = int&  -> produces an LVALUE.
+    // If T = int   -> produces an XVALUE (rvalue category).
+    //
+    // Thus, it preserves the original argument's value category.
+    process(std::forward<T>(arg));
 }
 
+int main() {
+
+    int x = 0;
+
+    // CASE 1: Passing an integer literal (RVALUE)
+    wrapper(0);
+
+    // T is deduced as int.
+    // T&& becomes int&&.
+    // arg has declared type int&&, but expression arg is an LVALUE.
+    // std::forward<int>(arg) produces an xvalue.
+    // Calls process(int&&).
+
+
+    // CASE 2: Passing a normal variable (LVALUE)
+    wrapper(x);
+
+    // x is an lvalue.
+    // T is deduced as int&.
+    // T&& becomes int& &&.
+    // Reference collapsing: int& && -> int&.
+    // arg has type int& and is an lvalue expression.
+    // std::forward<int&>(arg) produces an lvalue.
+    // Calls process(int&).
+
+
+    // CASE 3: Passing an lvalue reference (LVALUE)
+    int& y = x;
+    wrapper(y);
+
+    // y is a named variable, so it is an lvalue.
+    // T is deduced as int&.
+    // T&& becomes int& && -> int&.
+    // std::forward<int&>(arg) produces an lvalue.
+    // Calls process(int&).
+
+
+    // CASE 4: Passing a named rvalue reference (STILL AN LVALUE)
+
+    int&& z = 0;
+
+    // z is declared as an rvalue reference (int&&).
+    // 0 is an rvalue, so it can initialize z.
+    //
+    // IMPORTANT:
+    // Even though z has declared type int&&,
+    // z is a NAMED VARIABLE.
+    // Whenever we use z by its name, it is an LVALUE expression.
+
+    wrapper(z);
+
+    // STEP 1: We pass z to wrapper.
+    //
+    // Although z was declared as int&&, the expression z is an LVALUE.
+    //
+    // STEP 2: Template argument deduction:
+    //
+    // T is deduced as int& (NOT int).
+    // Why? Because we passed an LVALUE expression.
+    //
+    // STEP 3: Substitute T into T&&:
+    //
+    // T&& becomes int& &&
+    //
+    // STEP 4: Reference collapsing:
+    //
+    // int& && becomes int&
+    //
+    // Therefore, the function effectively becomes:
+    //
+    // void wrapper(int& arg)
+    //
+    // STEP 5: Inside wrapper:
+    //
+    // arg is a named variable, so arg is also an LVALUE expression.
+    //
+    // STEP 6: std::forward<T>(arg):
+    //
+    // T = int&
+    //
+    // Therefore:
+    // std::forward<int&>(arg)
+    //
+    // Produces an LVALUE.
+    //
+    // STEP 7: Overload resolution:
+    //
+    // process(std::forward<int&>(arg));
+    //
+    // Calls process(int&), because the argument is an LVALUE.
+    //
+    // FINAL RESULT: Lvalue processed!
+
+
+    // CASE 5: Explicitly converting z into an RVALUE
+    wrapper(std::move(z));
+
+    // std::move(z) converts the expression into an xvalue.
+    // T is deduced as int.
+    // T&& becomes int&&.
+    //
+    // arg is still a named variable, hence arg itself is an lvalue.
+    // BUT std::forward<int>(arg) casts it back to an xvalue.
+    // Calls process(int&&).
+
+    return 0;
+}
 
 ```
 
@@ -347,6 +462,7 @@ From C++17, you can replace recursive expansion with fold expressions for cleane
 template<typename... Args>
 auto sum(Args... args) {
     return (args + ...);  // Fold expression
+}
 ```
 
 ### Initializer lists
