@@ -14,7 +14,6 @@
     - [decltype](#decltype)
     - [Type aliases](#type-aliases)
     - [nullptr](#nullptr)
-    - [pending](#pending)
     - [Strongly-typed enums](#strongly-typed-enums)
     - [Attributes](#attributes)
     - [constexpr](#constexpr)
@@ -99,21 +98,88 @@
     - [std::vector](#stdvector)
     - [**std::lock\_guard**](#stdlock_guard)
   - [C++17 Library Features](#c17-library-features)
-    - [std::variant](#stdvariant)
-    - [std::optional](#stdoptional)
-    - [std::any](#stdany)
+    - [std::variant in C++17](#stdvariant-in-c17)
+      - [1. What is std::variant?](#1-what-is-stdvariant)
+      - [2. Basic Example](#2-basic-example)
+      - [3. std::get()](#3-stdget)
+      - [4. std::holds\_alternative()](#4-stdholds_alternative)
+      - [5. Accessing the Wrong Type](#5-accessing-the-wrong-type)
+      - [6. std::get\_if()](#6-stdget_if)
+      - [7. std::visit()](#7-stdvisit)
+      - [8. std::variant vs Traditional Union](#8-stdvariant-vs-traditional-union)
+      - [9. Important Functions](#9-important-functions)
+      - [10. Important Points](#10-important-points)
+      - [11. Final Summary](#11-final-summary)
+    - [std::any in C++17](#stdany-in-c17)
+      - [1. What is std::any?](#1-what-is-stdany)
+      - [2. Basic Example](#2-basic-example-1)
+      - [3. Important Functions](#3-important-functions)
+      - [4. std::any\_cast()](#4-stdany_cast)
+      - [5. has\_value()](#5-has_value)
+      - [6. reset()](#6-reset)
+      - [7. type()](#7-type)
+      - [8. Difference Between std::variant and std::any](#8-difference-between-stdvariant-and-stdany)
+      - [9. Final Summary](#9-final-summary)
     - [std::string\_view](#stdstring_view)
-    - [std::invoke](#stdinvoke)
-      - [syntax:](#syntax)
-    - [std::apply](#stdapply)
-    - [std::filesystem](#stdfilesystem)
+    - [std::invoke (C++17)](#stdinvoke-c17)
+      - [1. Introduction](#1-introduction)
+      - [2. Syntax](#2-syntax)
+        - [Parameters](#parameters)
+        - [Return Value](#return-value)
+      - [3. Types of Callables Supported](#3-types-of-callables-supported)
+      - [4. Examples](#4-examples)
+        - [Example 1: Regular Function](#example-1-regular-function)
+        - [Example 2: Function Pointer](#example-2-function-pointer)
+        - [Example 3: Lambda Expression](#example-3-lambda-expression)
+        - [Example 4: Functor (Function Object)](#example-4-functor-function-object)
+        - [Example 5: Member Function Pointer](#example-5-member-function-pointer)
+        - [Example 6: Member Function Pointer with Object Pointer](#example-6-member-function-pointer-with-object-pointer)
+        - [Example 7: Pointer to Member Data](#example-7-pointer-to-member-data)
+      - [5. std::invoke Without and With std::invoke](#5-stdinvoke-without-and-with-stdinvoke)
+        - [Without std::invoke](#without-stdinvoke)
+        - [With std::invoke](#with-stdinvoke)
+      - [6. Practical Example: std::invoke with Templates](#6-practical-example-stdinvoke-with-templates)
+      - [7. Advantages of std::invoke](#7-advantages-of-stdinvoke)
+    - [std::apply (C++17)](#stdapply-c17)
+      - [1. Introduction](#1-introduction-1)
+      - [2. Problem It Solves](#2-problem-it-solves)
+      - [3. Syntax](#3-syntax)
+        - [Parameters](#parameters-1)
+        - [How It Works](#how-it-works)
+      - [4. Examples](#4-examples-1)
+        - [Example 1: std::apply with a Regular Function](#example-1-stdapply-with-a-regular-function)
+        - [Example 2: std::apply with a Lambda](#example-2-stdapply-with-a-lambda)
+        - [Example 3: std::apply with a Member Function](#example-3-stdapply-with-a-member-function)
+        - [Example 4: std::apply with a Functor](#example-4-stdapply-with-a-functor)
+    - [std::filesystem (C++17)](#stdfilesystem-c17)
+      - [1. Path Management](#1-path-management)
+      - [2. File and Directory Checks](#2-file-and-directory-checks)
+      - [3. File Operations](#3-file-operations)
+      - [4. Directory Iteration](#4-directory-iteration)
+      - [5. Disk Space](#5-disk-space)
+      - [6. Error Handling](#6-error-handling)
+      - [7. Important Differences](#7-important-differences)
     - [std::byte](#stdbyte)
     - [Splicing for maps and sets](#splicing-for-maps-and-sets)
-    - [Parallel algorithms](#parallel-algorithms)
+    - [Parallel Algorithms (C++17)](#parallel-algorithms-c17)
+      - [1. Introduction](#1-introduction-2)
+      - [2. Execution Policies](#2-execution-policies)
+      - [3. Supported Algorithms](#3-supported-algorithms)
+      - [4. Example: Parallel Sort](#4-example-parallel-sort)
+      - [5. Important Points](#5-important-points)
+      - [6. Key Differences](#6-key-differences)
     - [std::sample](#stdsample)
     - [std::clamp](#stdclamp)
-    - [std::reduce](#stdreduce)
-    - [Prefix sum algorithms](#prefix-sum-algorithms)
+    - [Prefix Sum Algorithm](#prefix-sum-algorithm)
+      - [Definition](#definition)
+      - [Formula](#formula)
+      - [Example](#example)
+        - [Calculation](#calculation)
+      - [C++ Implementation](#c-implementation)
+      - [Output](#output)
+      - [Range Sum Query](#range-sum-query)
+      - [Advantages](#advantages)
+      - [Applications](#applications)
     - [GCD and LCM](#gcd-and-lcm)
     - [std::not\_fn](#stdnot_fn)
     - [String conversion to/from numbers](#string-conversion-tofrom-numbers)
@@ -178,6 +244,73 @@
   - [Author](#author-3)
   - [Content Contributors](#content-contributors-2)
   - [License](#license-2)
+- [C++23](#c23)
+  - [1. `std::print` and `std::println`](#1-stdprint-and-stdprintln)
+    - [Simple explanation](#simple-explanation)
+  - [2. `std::expected`](#2-stdexpected)
+    - [Simple explanation](#simple-explanation-1)
+    - [Why is it useful in embedded software?](#why-is-it-useful-in-embedded-software)
+  - [3. `std::optional`  in C++ means a variable that may or may not contain a value.](#3-stdoptional--in-c-means-a-variable-that-may-or-may-not-contain-a-value)
+    - [Simple explanation](#simple-explanation-2)
+  - [4. `if consteval`](#4-if-consteval)
+    - [Simple explanation](#simple-explanation-3)
+  - [5. `static operator()`](#5-static-operator)
+    - [Simple explanation](#simple-explanation-4)
+  - [6. Multidimensional Subscript Operator](#6-multidimensional-subscript-operator)
+    - [Simple explanation](#simple-explanation-5)
+  - [7. `std::mdspan`](#7-stdmdspan)
+    - [Simple explanation](#simple-explanation-6)
+  - [8. `std::spanstream`](#8-stdspanstream)
+    - [Simple explanation](#simple-explanation-7)
+  - [9. Improved `std::ranges`](#9-improved-stdranges)
+    - [`views::zip`](#viewszip)
+    - [`views::enumerate`](#viewsenumerate)
+    - [`ranges::to`](#rangesto)
+    - [Important note](#important-note)
+  - [10. `std::string::contains`](#10-stdstringcontains)
+    - [Simple explanation](#simple-explanation-8)
+  - [11. `std::byteswap`](#11-stdbyteswap)
+    - [Simple explanation](#simple-explanation-9)
+  - [12. More `constexpr` Support](#12-more-constexpr-support)
+    - [Simple explanation](#simple-explanation-10)
+  - [13. Deducing `this` / Explicit Object Parameter](#13-deducing-this--explicit-object-parameter)
+    - [Simple explanation](#simple-explanation-11)
+  - [14. Extended Floating-Point Types](#14-extended-floating-point-types)
+    - [Simple explanation](#simple-explanation-12)
+  - [Quick Comparison](#quick-comparison)
+  - [Most Important Features for Interviews](#most-important-features-for-interviews)
+  - [Interview-Ready Answer](#interview-ready-answer)
+  - [Compiler Commands](#compiler-commands)
+    - [GCC](#gcc)
+    - [Clang](#clang)
+    - [Microsoft Visual C++](#microsoft-visual-c)
+- [constexpr in C++ (C++11 to C++23)](#constexpr-in-c-c11-to-c23)
+  - [0. Final Summary](#0-final-summary)
+  - [1. constexpr Feature Comparison](#1-constexpr-feature-comparison)
+  - [2. C++11 – Basic constexpr](#2-c11--basic-constexpr)
+    - [Example 1: Square](#example-1-square)
+    - [Example 2: Addition](#example-2-addition)
+    - [Example 3: Compile-time Array Size](#example-3-compile-time-array-size)
+  - [3. C++14 – Relaxed constexpr Restrictions](#3-c14--relaxed-constexpr-restrictions)
+    - [Example 1: Local Variables](#example-1-local-variables)
+    - [Example 2: Using if-else](#example-2-using-if-else)
+    - [Example 3: Using for Loop](#example-3-using-for-loop)
+    - [Example 4: Using while Loop](#example-4-using-while-loop)
+  - [4. C++17 – constexpr Lambdas and if constexpr](#4-c17--constexpr-lambdas-and-if-constexpr)
+    - [Example 1: constexpr Lambda](#example-1-constexpr-lambda)
+    - [Example 2: if constexpr](#example-2-if-constexpr)
+    - [Example 3: constexpr Variable](#example-3-constexpr-variable)
+  - [5. C++20 – Advanced constexpr](#5-c20--advanced-constexpr)
+    - [Example 1: Dynamic Memory Allocation](#example-1-dynamic-memory-allocation)
+    - [Example 2: constexpr Virtual Function](#example-2-constexpr-virtual-function)
+    - [Example 3: constexpr Container](#example-3-constexpr-container)
+  - [6. C++23 – if consteval](#6-c23--if-consteval)
+    - [Example 1: if consteval](#example-1-if-consteval)
+    - [Example 2: constexpr Function](#example-2-constexpr-function)
+    - [Example 3: constexpr Library Improvements](#example-3-constexpr-library-improvements)
+  - [7. Difference Between constexpr and const](#7-difference-between-constexpr-and-const)
+    - [Example](#example-1)
+    - [Remember](#remember)
 
 
 # C++11
@@ -494,17 +627,48 @@ static_assert(x == y, "x != y");
 ### auto
 `auto`-typed variables are deduced by the compiler according to the type of their initializer.
 ```c++
-auto a = 3.14; // double
-auto b = 1; // int
-auto& c = b; // int&
-auto d = { 0 }; // std::initializer_list<int>
-auto&& e = 1; // int&&
-auto&& f = b; // int&
-auto g = new auto(123); // int*
-const auto h = 1; // const int
-auto i = 1, j = 2, k = 3; // int, int, int
-auto l = 1, m = true, n = 1.61; // error -- `l` deduced to be int, `m` is bool
-auto o; // error -- `o` requires initializer
+
+auto a = 3.14;       // auto deduced as double because 3.14 is a double literal.
+
+auto b = 1;          // auto deduced as int because 1 is an integer literal.
+
+auto& c = b;         // auto = int, so auto& = int&.
+                     // c is an lvalue reference to b, not a separate variable.
+
+auto d = { 0 };      // std::initializer_list<int>.
+                     // Curly braces with auto deduce an initializer_list.
+                     // The element type is int.
+
+auto&& e = 1;        // 1 is an rvalue.
+                     // auto = int, so auto&& = int&&.
+                     // An rvalue binds to an rvalue reference.
+
+auto&& f = b;        // b is an lvalue.
+                     // auto = int&, so auto&& = int& &&.
+                     // Reference collapsing: int& && -> int&.
+
+auto g = new auto(123); // Inner auto = int because 123 is int.
+                        // Equivalent to: auto g = new int(123).
+                        // new returns int*, so g is int*.
+                        // Remember to delete g when finished.
+
+const auto h = 1;    // auto = int.
+                     // const is applied to the deduced type.
+                     // Final type: const int.
+
+auto i = 1, j = 2, k = 3;
+                     // i, j, k are all int.
+                     // Valid because all variables have the same deduced type.
+
+auto l = 1, m = true, n = 1.61;
+                     // ERROR: Different deduced types.
+                     // l = int, m = bool, n = double.
+                     // All declarators in one auto declaration
+                     // must deduce the same type.
+
+auto o;              // ERROR: auto requires an initializer.
+                     // Compiler cannot deduce the type of o.
+
 ```
 
 Extremely useful for readability, especially for complicated types:
@@ -566,14 +730,14 @@ auto f3 = [x]() mutable { x = 2; }; // OK: the lambda can perform any operations
 ### decltype
 `decltype` is an operator which returns the _declared type_ of an expression passed to it. cv-qualifiers and references are maintained if they are part of the expression. Examples of `decltype`:
 ```c++
-int a = 1; // `a` is declared as type `int`
-decltype(a) b = a; // `decltype(a)` is `int`
-const int& c = a; // `c` is declared as type `const int&`
-decltype(c) d = a; // `decltype(c)` is `const int&`
-decltype(123) e = 123; // `decltype(123)` is `int`
-int&& f = 1; // `f` is declared as type `int&&`
-decltype(f) g = 1; // `decltype(f) is `int&&`
-decltype((a)) h = g; // `decltype((a))` is int&
+int a = 1;              // `a` is declared as type `int`
+decltype(a) b = a;      // `decltype(a)` is `int`
+decltype((a)) h = g;    // `decltype((a))` is int& NOte 
+const int& c = a;       // `c` is declared as type `const int&`
+decltype(c) d = a;      // `decltype(c)` is `const int&`
+decltype(123) e = 123;  // `decltype(123)` is `int`
+int&& f = 1;            // `f` is declared as type `int&&`
+decltype(f) g = 1;      // `decltype(f) is `int&&`
 ```
 ```c++
 template <typename X, typename Y>
@@ -605,8 +769,6 @@ foo(NULL); // error -- ambiguous
 foo(nullptr); // calls foo(char*)
 ```
 
-### pending
-
 ### Strongly-typed enums 
 Type-safe enums that solve a variety of problems with C-style enums including: implicit conversions, inability to specify the underlying type, scope pollution.
 ```c++
@@ -627,7 +789,7 @@ Attributes provide a universal syntax over `__attribute__(...)`, `__declspec`, e
 ```
 
 ### constexpr
-- Constant expressions are expressions that are *possibly* evaluated by       the compiler at compile-time. 
+- Constant expressions are expressions that are *possibly* evaluated by the compiler at compile-time. 
 - Only non-complex computations can be carried out in a constant expression (these rules are progressively relaxed in later versions). 
 - Use the `constexpr` specifier to indicate the variable, function, etc. is a constant expression.
 ```c++
@@ -657,7 +819,6 @@ In the previous snippet, notice that the computation when calling `square` is ca
 
 
 ```c++
-
 
 
 const int x = 123;
@@ -1016,13 +1177,11 @@ public:
     // Move Assignment Operator
     MyString& operator=(MyString&& other) noexcept {
         std::cout << "Move Assignment Operator called\n";
-
         if (this != &other) {
             delete[] data;
             data = other.data;
             other.data = nullptr;
         }
-
         return *this;
     }
 
@@ -1227,7 +1386,7 @@ typedef std::map<int, std::map <int, std::map <int, int>>>   cpp11LongTypedef;
 ```
 
 ### Ref-qualified member functions
- - Reference-qualified member functions) were introduced to provide overloads based on the value category (lvalue or rvalue) of the object the method is called on.
+ - Reference-qualified member functions were introduced to provide overloads based on the value category (lvalue or rvalue) of the object the method is called on.
 - They allow you to write different versions of a member function depending on whether *this is an lvalue or rvalue. 
 - This is especially useful for classes that manage resources or where the behavior should differ based on whether you're dealing with a temporary object.
 ```c++
@@ -1445,7 +1604,7 @@ C++11 introduces new smart pointers: `std::unique_ptr`, `std::shared_ptr`, `std:
 `std::auto_ptr` now becomes deprecated and then eventually removed in C++17.
 
 `std::unique_ptr` is a non-copyable, movable pointer that manages its own heap-allocated memory. 
-**Note: Prefer using the `std::make_X` helper functions as opposed to using constructors. 
+**Note**: Prefer using the `std::make_X` helper functions as opposed to using constructors. 
 See the sections for [std::make_unique](https://github.com/AnthonyCalandra/modern-cpp-features/blob/master/CPP14.md#stdmake_unique) and [std::make_shared](#stdmake_shared).**
 ```c++
 std::unique_ptr<Foo> p1 { new Foo{} };  // `p1` owns `Foo`
@@ -1500,6 +1659,7 @@ double t = elapsed_seconds.count(); // t number of seconds, represented as a `do
 ```
 
 ### Tuples
+Heterogeneous means different types or kinds mixed together.
 Tuples are a fixed-size collection of heterogeneous values. Access the elements of a `std::tuple` by unpacking using [`std::tie`](#stdtie), or using `std::get`.
 ```c++
 // `playerProfile` has type `std::tuple<int, const char*, const char*>`.
@@ -1507,6 +1667,9 @@ auto playerProfile = std::make_tuple(51, "Frans Nielsen", "NYI");
 std::get<0>(playerProfile); // 51
 std::get<1>(playerProfile); // "Frans Nielsen"
 std::get<2>(playerProfile); // "NYI"
+
+
+std::tie(number, name, team) = playerProfile; // using this also we can unpacl
 ```
 
 ### std::tie
@@ -1848,10 +2011,9 @@ decltype(auto) g(const int& i) {
 }
 int x = 123;
 
-static_assert(std::is_same<int, decltype(f(x))>::value == 1); 
-static_assert(std::is_same<const int&, decltype(f(x))>::value == 0);
-
-static_assert(std::is_same<const int&, decltype(g(x))>::value == 1);
+static_assert(std::is_same<int, decltype(f(x))>::value == 1); // true
+static_assert(std::is_same<const int&, decltype(f(x))>::value == 0); // true
+static_assert(std::is_same<const int&, decltype(g(x))>::value == 1); // true
 ```
 
 See also: [`decltype (C++11)`](README.md#decltype).
@@ -2472,171 +2634,464 @@ auto lock = std::lock_guard{mtx};
 
 ## C++17 Library Features
 
-### std::variant
 
-* std::variant : is a type-safe union that can hold a value from a fixed set of
-  types.
-* It's part of the  header and is useful when a variable might
-  hold different types at different times, similar to a tagged union or a
-  discriminated union.
+### std::variant in C++17
 
-**Why use std::variant?** :
+#### 1. What is std::variant?
 
-* Type safety: Unlike traditional unions, std::variant
-* ensures that only one of the specified types is held, and type checking is
-  enforced at compile time.
+`std::variant` is a **type-safe union** that can store a value of one type from a fixed set of specified types.
 
-Alternatives: Replaces unsafe union or complex class hierarchies when
-polymorphism isn’t necessary.
+- Introduced in C++17.
+- Available in the `<variant>` header.
+- Only one value is active at a time.
+- Automatically tracks the currently stored type.
+- Supports different data types such as `int`, `float`, and `string`.
 
-```c++
-#include <iostream>
-#include <string>
-#include <variant>
+**Example:** A variable can store an integer, a float, or a string at different times.
 
-int main() {
-    std::variant<int, float, std::string> v;
-    v = 42;  // holds int
-    std::cout << std::get<int>(v) << "\n";
+---
 
-    v = 3.14f;  // holds float
-    std::cout << std::get<float>(v) << "\n";
-
-    v = "hello";  // holds std::string
-    std::cout << std::get<std::string>(v) << "\n";
-
-    // Accessing Wrong Type : Accessing the wrong type with std::get throws
-    // std::bad_variant_access:
-    try {
-        std::cout << std::get<int>(
-            v);  // if v doesn't hold int now its hold string
-    } catch (const std::bad_variant_access& e) {
-        std::cerr << "Wrong type access!\n";
-    }
-
-    // Checking the Held Type
-    if (std::holds_alternative<std::string>(v)) {
-        std::cout << "v holds string\n";
-    }
-    // std::visit applies a visitor (functor or lambda) to the value inside the
-    // variant:
-    auto visitor = [](auto&& arg) { std::cout << "Value: " << arg << '\n'; };
-
-    std::visit(visitor, v);
-
-    return 0;
-}
-/*
-Program stdout
-42
-3.14
-hello
-v holds string
-Value: hello
-Program stderr
-Wrong type access!
-*/
-```
-
-### std::optional
-
-* std::option : is a utility type that represents a value that may or may not be present — similar to Nullable in other languages.
-* It's part of the <optional> header and is useful for returning values from functions that may fail or be undefined, without needing special sentinel values or exceptions.
-
-```c++
-#include <iostream>
-#include <optional>
-#include <string>
-
-std::optional<std::string> getName(bool valid) {
-    if (valid) {
-        return "Alice";
-    } else {
-        return std::nullopt;  // indicates no value
-    }
-}
-
-int main() {
-    auto name = getName(false);
-    if (name) {
-        std::cout << "Name: " << *name << "\n";
-    } else {
-        std::cout << "No name available\n";
-    }
-
-    // Accessing
-
-    std::optional<int> x;
-    try {
-        std::cout << x.value();
-    } catch (std::bad_optional_access) {
-        std::cerr << "x is not initiated\n";
-    }
-    std::optional<std::string> str("Yeh dil mange more!");
-
-    std::cout << "first method: " << *str << "\nsecond Methods: " << str.value()
-              << std::endl;
-}
-/*
-Program stdout
-No name available
-first method: Yeh dil mange more!
-second Methods: Yeh dil mange more!
-Program stderr
-x is not initiated
-*/
-```
-
-### std::any
-
-* std::any is a type-safe container for single values of any copyable type.
-* It's part of <any> header and allows storing and retrieving a value without knowing its type at compile time, unlike std::variant (which is limited to a known set of types).
-
-| Function              | Meaning                                                      | Example                   |
-| --------------------- | ------------------------------------------------------------ | ------------------------- |
-| `std::any_cast<T>(a)` | Retrieves the stored value as type `T`                       | `std::any_cast<int>(a)`   |
-| `a.has_value()`       | Checks whether `std::any` currently contains a value         | `if (a.has_value())`      |
-| `a.reset()`           | Removes the stored value, making the `any` empty             | `a.reset()`               |
-| `a.type()`            | Returns information about the stored type (`std::type_info`) | `a.type() == typeid(int)` |
-
+#### 2. Basic Example
 
 ```cpp
-#include <any>
 #include <iostream>
+#include <variant>
 #include <string>
+using namespace std;
 
-int main() {
-    std::any a;
+int main()
+{
+    // Variant can store int, float or string
+    variant<int, float, string> v;
 
-    a = 42;
-    std::cout << std::any_cast<int>(a) << "\n";
+    v = 42;                 // Stores int
+    cout << get<int>(v) << endl;
 
-    a = std::string("Hello");
-    std::cout << std::any_cast<std::string>(a) << "\n";
+    v = 3.14f;              // Stores float
+    cout << get<float>(v) << endl;
 
-    a = 3.14;
-    try {
-        std::cout << std::any_cast<int>(a);  // wrong type!
-    } catch (const std::bad_any_cast& e) {
-        std::cerr << "Bad any_cast: " << e.what() << '\n';
-    }
+    v = "Hello";            // Stores string
+    cout << get<string>(v) << endl;
 
-    a = 100;
-    if (a.type() == typeid(int)) {
-        std::cout << "a holds an int: " << std::any_cast<int>(a) << '\n';
+    return 0;
+}
+```
+
+**Output:**
+```text
+42
+3.14
+Hello
+```
+---
+
+#### 3. std::get<T>()
+
+`std::get<T>()` is used to access the value of a specific type stored in a variant.
+
+```cpp
+#include <iostream>
+#include <variant>
+using namespace std;
+
+int main()
+{
+    variant<int, string> v = 100;
+
+    // Access the integer value
+    cout << get<int>(v) << endl;
+
+    return 0;
+}
+```
+
+**Output:**
+```text
+100
+```
+
+**Note:** If the requested type is not currently stored, `std::get<T>()` throws `std::bad_variant_access`.
+
+---
+
+#### 4. std::holds_alternative<T>()
+
+Used to check whether a variant currently holds a particular type.
+
+```cpp
+#include <iostream>
+#include <variant>
+#include <string>
+using namespace std;
+
+int main()
+{
+    variant<int, string> v = "Hello";
+
+    // Check whether variant holds a string
+    if (holds_alternative<string>(v))
+    {
+        cout << "String is stored" << endl;
     }
 
     return 0;
 }
-/*
-Program stdout
+```
+
+**Output:**
+```text
+String is stored
+```
+
+---
+
+#### 5. Accessing the Wrong Type
+
+If we try to access a type that is not currently stored using `std::get<T>()`, it throws `std::bad_variant_access`.
+
+```cpp
+#include <iostream>
+#include <variant>
+using namespace std;
+
+int main()
+{
+    variant<int, string> v = "Hello";
+
+    try
+    {
+        // Currently holds string, not int
+        cout << get<int>(v);
+    }
+    catch (const bad_variant_access& e)
+    {
+        cout << "Wrong type access!";
+    }
+
+    return 0;
+}
+```
+
+**Output:**
+```text
+Wrong type access!
+```
+
+---
+
+#### 6. std::get_if<T>()
+
+`std::get_if<T>()` safely accesses a value using a pointer.
+
+- If the requested type matches, it returns a pointer to the value.
+- If the type does not match, it returns `nullptr`.
+- It does not throw `bad_variant_access`.
+
+```cpp
+#include <iostream>
+#include <variant>
+using namespace std;
+
+int main()
+{
+    variant<int, string> v = 100;
+
+    // Check whether the variant holds an int
+    if (int* p = get_if<int>(&v))
+    {
+        cout << *p << endl;
+    }
+    else
+    {
+        cout << "Integer not found";
+    }
+
+    return 0;
+}
+```
+
+**Output:**
+```text
+100
+```
+
+---
+
+#### 7. std::visit()
+
+`std::visit()` executes a visitor function on the currently stored value.
+
+It is useful when we don't know which type is currently stored.
+
+```cpp
+#include <iostream>
+#include <variant>
+#include <string>
+using namespace std;
+
+int main()
+{
+    variant<int, float, string> v = 100;
+
+    // Visitor handles whichever type is stored
+    auto visitor = [](auto value)
+    {
+        cout << "Value: " << value << endl;
+    };
+
+    visit(visitor, v);
+
+    v = "Hello";
+
+    // Visitor works with string also
+    visit(visitor, v);
+
+    return 0;
+}
+```
+
+**Output:**
+```text
+Value: 100
+Value: Hello
+```
+
+**Explanation:**
+- `visit()` calls the visitor with the active value.
+- `auto` allows the lambda to accept different types.
+- No need to manually check the stored type.
+
+---
+
+#### 8. std::variant vs Traditional Union
+
+| Feature | union | std::variant |
+|---|---|---|
+| Type safety | Less type-safe | Type-safe |
+| Active type tracking | Manual | Automatic |
+| Wrong type access | Can cause undefined behavior | `get()` throws an exception |
+| Memory management | Manual for complex members | Automatically manages object lifetime |
+| Multiple types | Yes | Yes |
+
+---
+
+#### 9. Important Functions
+
+| Function | Purpose |
+|---|---|
+| `std::variant` | Stores one value from multiple types |
+| `std::get<T>()` | Gets the stored value |
+| `std::get_if<T>()` | Safely gets a pointer to the stored value |
+| `std::holds_alternative<T>()` | Checks the currently stored type |
+| `std::visit()` | Executes a function on the stored value |
+| `std::variant_size_v<T>` | Returns the number of alternative types |
+| `std::variant_alternative_t<I, T>` | Gets the type at a particular index |
+
+---
+
+#### 10. Important Points
+
+- `std::variant` was introduced in C++17.
+- It is a type-safe alternative to traditional unions.
+- Only one alternative is active at a time.
+- It automatically tracks the active type.
+- `std::get<T>()` throws an exception if the requested type is not active.
+- `std::get_if<T>()` returns `nullptr` if the requested type is not active.
+- `std::visit()` executes an operation on the active value.
+- A variant can also become valueless by exception in certain exceptional situations.
+
+---
+
+#### 11. Final Summary
+
+Remember these functions:
+
+- `variant` → Stores different possible types.
+- `get<T>()` → Gets the value.
+- `get_if<T>()` → Safely accesses the value using a pointer.
+- `holds_alternative<T>()` → Checks the stored type.
+- `visit()` → Performs an operation on the stored value.
+
+**Remember:** `std::variant` = Type-safe union (C++17).
+
+
+### std::any in C++17
+
+#### 1. What is std::any?
+
+`std::any` is a type-safe container that can store a value of almost any copyable type.
+
+- Introduced in C++17.
+- Available in the `<any>` header.
+- Can store different data types without specifying them in advance.
+- Stores only one value at a time.
+
+**Example:** A variable can store an integer, string, float, or double at different times.
+
+---
+
+#### 2. Basic Example
+
+```cpp
+#include <iostream>
+#include <any>
+#include <string>
+using namespace std;
+
+int main()
+{
+    any a;
+
+    a = 42;                 // Stores int
+    cout << any_cast<int>(a) << endl;
+
+    a = string("Hello");    // Stores string
+    cout << any_cast<string>(a) << endl;
+
+    a = 3.14;               // Stores double
+    cout << any_cast<double>(a) << endl;
+
+    return 0;
+}
+```
+
+**Output:**
+```text
 42
 Hello
-a holds an int: 100
-Program stderr
-Bad any_cast: bad any_cast
-*/
+3.14
 ```
+
+**Explanation:**
+- `any a` creates an empty container.
+- `a = 42` stores an integer.
+- `a = "Hello"` replaces the integer with a string.
+- `any_cast<T>()` retrieves the stored value.
+
+---
+
+#### 3. Important Functions
+
+| Function | Purpose |
+|---|---|
+| `any_cast<T>()` | Retrieves the stored value |
+| `has_value()` | Checks whether a value exists |
+| `reset()` | Removes the stored value |
+| `type()` | Returns information about the stored type |
+| `emplace<T>()` | Constructs a value inside the container |
+
+---
+
+#### 4. std::any_cast<T>()
+
+Used to retrieve the stored value as a specific type.
+
+```cpp
+any a = 100;
+
+cout << any_cast<int>(a);  // Output: 100
+```
+
+**Note:** Accessing the wrong type using `any_cast<T>()` throws `std::bad_any_cast`.
+
+---
+
+#### 5. has_value()
+
+Checks whether the container holds a value.
+
+```cpp
+any a;
+
+cout << a.has_value();  // 0 (empty)
+
+a = 100;
+
+cout << a.has_value();  // 1 (contains value)
+```
+
+---
+
+#### 6. reset()
+
+Removes the stored value and makes the container empty.
+
+```cpp
+any a = 100;
+
+a.reset();
+
+cout << a.has_value();  // Output: 0
+```
+
+---
+
+#### 7. type()
+
+Returns information about the currently stored type.
+
+```cpp
+#include <iostream>
+#include <any>
+#include <typeinfo>
+using namespace std;
+
+int main()
+{
+    any a = 100;
+
+    if (a.type() == typeid(int))
+    {
+        cout << "a holds an integer";
+    }
+}
+```
+
+**Output:**
+```text
+a holds an integer
+```
+
+---
+
+#### 8. Difference Between std::variant and std::any
+
+| Feature | std::variant | std::any |
+|---|---|---|
+| Introduced | C++17 | C++17 |
+| Allowed types | Fixed set | Almost any copyable type |
+| Type safety | Yes | Yes |
+| Type checking | Known alternatives | Runtime checking |
+| Access | `get<T>()` | `any_cast<T>()` |
+| Main purpose | Store predefined types | Store different types without a predefined list |
+
+**Example:**
+
+```cpp
+// std::variant: Types must be specified
+variant<int, string, double> v;
+
+// std::any: No fixed type list
+any a;
+```
+
+---
+
+#### 9. Final Summary
+
+- `std::any` → Stores a value of almost any copyable type.
+- `any_cast<T>()` → Retrieves the stored value.
+- `has_value()` → Checks whether a value exists.
+- `reset()` → Removes the stored value.
+- `type()` → Identifies the stored type.
+- `emplace<T>()` → Constructs a value inside the container.
+
+**Remember:**
+- `std::variant` = Fixed set of allowed types.
+- `std::any` = Almost any copyable type.
+
+**Both were introduced in C++17.**
+
 
 ### std::string\_view
 
@@ -2695,191 +3150,597 @@ sv: ample
 */
 ```
 
-### std::invoke
 
-* std::invoke privides a uniform way to call callable objects.
-* It's part of the / header and is especially useful for invoking member functions, pointers to members, or callable objects in a consistent and type-safe way.
+### std::invoke (C++17)
 
-**The goal of std::invoke is to abstract the details of how to call a callable object.
-It handles:**
+#### 1. Introduction
 
-* Function pointers
-* Member function pointers
-* Pointers to member data
-* Lambdas or function objects (functors)
-* Objects or references to objects
+`std::invoke` provides a uniform way to call different types of callable objects in C++.
 
-#### syntax:
+- Introduced in C++17.
+- Available in the `<functional>` header.
+- Simplifies calling functions, lambdas, functors, and member pointers.
+- Particularly useful in generic programming and template-based libraries.
 
-**template <class F, class... Args>
-decltype(auto) invoke(F&& f, Args&&... args);**
+**Main Goal:** Abstract the details of how different callable objects are invoked.
 
-* F is the callable (function, lambda, member pointer, etc.)
-* Args... are the arguments passed to it.
-* It returns the result of the invocation, using perfect forwarding.
-* Can be constexpr if the underlying callable is constexpr.
+#### 2. Syntax
 
-```c++
-#include <functional> // std::invoke()
+```cpp
+template<class F, class... Args>
+constexpr std::invoke_result_t<F, Args...>
+invoke(F&& f, Args&&... args);
+```
+
+##### Parameters
+
+- `F`: Callable object (function, lambda, functor, member pointer, etc.).
+- `Args...`: Arguments passed to the callable.
+- `F&&`: Forwarding reference to the callable.
+- `Args&&...`: Forwarding references to the arguments.
+
+##### Return Value
+
+- Returns the result of the callable.
+- Supports `void` and reference return types.
+- Uses perfect forwarding.
+- Supports constant evaluation when the underlying invocation permits it.
+
+#### 3. Types of Callables Supported
+
+1. Regular functions
+2. Function pointers
+3. Lambda expressions
+4. Function objects (functors)
+5. Member function pointers
+6. Pointers to member data
+
+#### 4. Examples
+
+##### Example 1: Regular Function
+
+```cpp
 #include <iostream>
+#include <functional>
 
-int regular_function(int a, int b) { return a + b; }
-
-struct MyClass {
-    int multiply(int x) { return x * 2; }
-
-    int value = 42;
-};
-
-struct Functor {
-    int operator()(int x) const { return x + 10; }
-};
+int add(int a, int b) {
+    return a + b;
+}
 
 int main() {
-    // --- 1. Regular function ---
-    int sum = std::invoke(regular_function, 3, 4);
-    std::cout << "Regular function: 3 + 4 = " << sum << '\n';
-    // Regular function: 3 + 4 = 7
+    int result = std::invoke(add, 10, 20);
 
-    // --- 2. Lambda function ---
-    auto lambda = [](int a, int b) { return a * b; };
-    int product = std::invoke(lambda, 5, 6);
-    std::cout << "Lambda: 5 * 6 = " << product << '\n';
-    // Lambda: 5 * 6 = 30
-
-    // --- 3. Functor (function object) ---
-    Functor func;
-    int result = std::invoke(func, 7);
-    std::cout << "Functor: 7 + 10 = " << result << '\n';
-    // Functor: 7 + 10 = 17
-
-    // --- 4. Member function pointer ---
-    MyClass obj;
-    int doubled = std::invoke(&MyClass::multiply, obj, 8);
-    std::cout << "Member function: 8 * 2 = " << doubled << '\n';
-    // Member function: 8 * 2 = 16
-
-    // --- 5. Member function pointer with pointer ---
-    MyClass* objPtr = &obj;
-    int doubledPtr = std::invoke(&MyClass::multiply, objPtr, 9);
-    std::cout << "Member function (via pointer): 9 * 2 = " << doubledPtr
-              << '\n';
-    // Member function (via pointer): 9 * 2 = 18
-
-    // --- 6. Pointer to member data ---
-    int memberValue = std::invoke(&MyClass::value, obj);
-    std::cout << "Member data: value = " << memberValue << '\n';
-    // Member data: value = 42
-    return 0;
+    std::cout << result; // 30
 }
 ```
 
-### std::apply
+**Explanation:** `std::invoke` calls the regular function `add()` and passes the arguments.
 
-* **std::apply :** allows you to call a callable (like a function, lambda, or function object) with a set of arguments stored in a tuple.
-  **Problem It Solves**
-* Before std::apply, if you had a std::tuple of arguments, and you wanted to call a function with those arguments, you'd need to manually unpack them using template metaprogramming.
-  std::apply simplifies this.
-* std::apply takes the callable and unpacks the tuple elements as
-  arguments to that callable.
+##### Example 2: Function Pointer
 
-**Syntax**
-```cpp
-  std::apply(func, std::make_tuple(arg1, arg2, arg3));
-  as being similar to => func(arg1, arg2, arg3);
-```
 ```cpp
 #include <iostream>
-#include <string>
-#include <tuple>
-#include <utility>  // <= this is for std::apply
+#include <functional>
 
-int add(int a, int b) { return a + b; }
-
-struct MyClass {
-    void print(int x) const {
-        std::cout << "MyClass::print called with: " << x << std::endl;
-    }
-};
+int multiply(int a, int b) {
+    return a * b;
+}
 
 int main() {
-    // 1️⃣ Using std::apply with a regular function
-    auto args1 = std::make_tuple(10, 20);
-    int sum = std::apply(add, args1);
-    std::cout << "Sum using std::apply with function: " << sum << std::endl;
-// Sum using std::apply with function: 30
+    int (*func)(int, int) = multiply;
 
-    // 2️⃣ Using std::apply with a lambda
-    auto lambda = [](const std::string& label, int value) {
-        std::cout << label << " " << value << std::endl;
+    int result = std::invoke(func, 5, 4);
+
+    std::cout << result; // 20
+}
+```
+
+**Explanation:** A function pointer can also be passed to `std::invoke`.
+
+##### Example 3: Lambda Expression
+
+```cpp
+#include <iostream>
+#include <functional>
+
+int main() {
+    auto lambda = [](int a, int b) {
+        return a * b;
     };
-    auto args2 = std::make_tuple("Lambda output:", 42);
-    std::apply(lambda, args2);
-// Lambda output: 42
 
-    // 3️⃣ Using std::apply with a member function
+    int result = std::invoke(lambda, 5, 6);
+
+    std::cout << result; // 30
+}
+```
+
+**Explanation:** `std::invoke` executes the lambda and returns its result.
+
+##### Example 4: Functor (Function Object)
+
+```cpp
+#include <iostream>
+#include <functional>
+
+struct Calculator {
+    int operator()(int a, int b) const {
+        return a + b;
+    }
+};
+
+int main() {
+    Calculator calc;
+
+    int result = std::invoke(calc, 10, 20);
+
+    std::cout << result; // 30
+}
+```
+
+**Explanation:** A functor is an object that overloads `operator()`. It can be invoked using `std::invoke`.
+
+##### Example 5: Member Function Pointer
+
+```cpp
+#include <iostream>
+#include <functional>
+
+class MyClass {
+public:
+    int multiply(int x) {
+        return x * 2;
+    }
+};
+
+int main() {
     MyClass obj;
-    auto args3 = std::make_tuple(&obj, 99);  // note: object pointer must be first
-    std::apply(&MyClass::print, args3);
-// MyClass::print called with: 99
+
+    int result = std::invoke(
+        &MyClass::multiply, obj, 10
+    );
+
+    std::cout << result; // 20
+}
+```
+
+**Explanation:**
+
+- `&MyClass::multiply` represents a pointer to a member function.
+- `obj` represents the object on which the function is called.
+- `10` is passed as the function argument.
+
+##### Example 6: Member Function Pointer with Object Pointer
+
+```cpp
+#include <iostream>
+#include <functional>
+
+class MyClass {
+public:
+    void display() {
+        std::cout << "Hello World";
+    }
+};
+
+int main() {
+    MyClass obj;
+    MyClass* ptr = &obj;
+
+    std::invoke(&MyClass::display, ptr);
+}
+```
+
+**Output:**
+
+```text
+Hello World
+```
+
+**Explanation:** `std::invoke` also supports pointers to objects when invoking member functions.
+
+##### Example 7: Pointer to Member Data
+
+```cpp
+#include <iostream>
+#include <functional>
+
+class MyClass {
+public:
+    int value = 100;
+};
+
+int main() {
+    MyClass obj;
+
+    int result = std::invoke(
+        &MyClass::value, obj
+    );
+
+    std::cout << result; // 100
+}
+```
+
+**Explanation:**
+
+- `&MyClass::value` is a pointer to member data.
+- `obj` specifies the object.
+- `std::invoke` accesses the member variable.
+
+#### 5. std::invoke Without and With std::invoke
+
+Consider a member function:
+
+```cpp
+class MyClass {
+public:
+    void display() {
+        std::cout << "Hello";
+    }
+};
+```
+
+##### Without std::invoke
+
+```cpp
+MyClass obj;
+
+(obj.*(&MyClass::display))();
+```
+
+##### With std::invoke
+
+```cpp
+MyClass obj;
+
+std::invoke(&MyClass::display, obj);
+```
+
+Both statements perform the same operation.
+
+**Advantage:** `std::invoke` provides simpler and consistent syntax.
+
+#### 6. Practical Example: std::invoke with Templates
+
+One of the most important use cases of `std::invoke` is generic programming.
+
+```cpp
+#include <iostream>
+#include <functional>
+#include <utility>
+
+template<typename Callable, typename... Args>
+void execute(Callable&& func, Args&&... args)
+{
+    std::invoke(
+        std::forward<Callable>(func),
+        std::forward<Args>(args)...
+    );
+}
+
+void display(int x) {
+    std::cout << "Function: " << x << '\n';
+}
+
+int main() {
+
+    // Regular function
+    execute(display, 10);
+
+    // Lambda
+    execute([](int x) {
+        std::cout << "Lambda: " << x << '\n';
+    }, 20);
 
     return 0;
 }
 ```
 
-### std::filesystem
+**Output:**
 
-std::filesystem Quick Reference
-Namespace: std::filesystem
-Header: <filesystem>
-
-1. Path Management
-    fs::path p("file.txt"); — Represents file/directory paths
-    p.filename(), p.extension(), p.parent\_path(), p.replace\_extension(".md")
-2. Directory Iteration
-    fs::directory\_iterator(dir) — Iterate non-recursively over directory entries
-    fs::recursive\_directory\_iterator(dir) — Iterate recursively including
-   subdirectories
-3. File and Directory Checks
-    fs::exists(path) — Check existence
-    fs::is\_regular\_file(path) — Check if regular file
-    fs::is\_directory(path) — Check if directory
-    fs::is\_symlink(path) — Check if symbolic link
-4. File Operations
-    fs::create\_directory(path) — Create one directory
-    fs::create\_directories(path) — Create nested directories
-    fs::remove(path) — Remove file or empty directory
-    fs::remove\_all(path) — Remove directory and contents recursively
-    fs::copy(src, dest) — Copy file or directory
-    fs::rename(old, new) — Rename or move file/directory
-    fs::file\_size(path) — Get size of file in bytes
-5. Error Handling
-    Throws std::filesystem::filesystem\_error on failure by default
-    Use std::error\_code to avoid exceptions:
-
-   std::error\_code ec;
-    fs::remove("file.txt", ec);
-    if (ec) { //handle error// }
-6. List Current Directory
-    for (const auto& entry : fs::directory\_iterator(".")) {
-    std::cout << entry.path().filename();
-    if (fs::is\_directory(entry)) std::cout << " [DIR]";
-    std::cout << '\n';
-    }
-
-Here, a big file is copied to a temporary path if there is available space:
-
+```text
+Function: 10
+Lambda: 20
 ```
-const auto bigFilePath {"bigFileToCopy"};
-if (std::filesystem::exists(bigFilePath)) {
-  const auto bigFileSize {std::filesystem::file_size(bigFilePath)};
-  std::filesystem::path tmpPath {"/tmp"};
-  if (std::filesystem::space(tmpPath).available > bigFileSize) {
-    std::filesystem::create_directory(tmpPath.append("example"));
-    std::filesystem::copy_file(bigFilePath, tmpPath.append("newFile"));
-  }
+
+**Why use std::invoke here?**
+
+- Supports different callable types through one interface.
+- Avoids writing separate invocation logic.
+- Makes template code more flexible.
+- Preserves perfect forwarding.
+
+#### 7. Advantages of std::invoke
+
+1. Provides a uniform calling mechanism.
+2. Supports multiple callable types.
+3. Simplifies member function pointer invocation.
+4. Supports generic programming.
+5. Uses perfect forwarding.
+6. Reduces complicated invocation syntax.
+
+
+### std::apply (C++17)
+
+#### 1. Introduction
+
+`std::apply` allows you to call a callable object (function, lambda, or functor) using arguments stored inside a `std::tuple`.
+
+- Introduced in C++17.
+- Available in the `<tuple>` header.
+- Unpacks tuple elements and passes them as arguments to a callable.
+- Internally uses the concept of `std::invoke`.
+
+**Main Goal:** Simplify calling functions with arguments stored inside a tuple.
+
+#### 2. Problem It Solves
+
+Suppose we have a tuple containing function arguments:
+
+```cpp
+auto args = std::make_tuple(10, 20);
+```
+
+We want to call:
+
+```cpp
+add(10, 20);
+```
+
+Before C++17, we generally needed to unpack tuple elements using techniques such as `std::get`, index sequences, and template metaprogramming.
+
+With `std::apply`, this becomes simple:
+
+```cpp
+std::apply(add, args);
+```
+
+It automatically unpacks the tuple elements and passes them to the callable.
+
+#### 3. Syntax
+
+```cpp
+std::apply(callable, tuple);
+```
+
+##### Parameters
+
+- `callable`: Function, lambda, functor, or another callable object.
+- `tuple`: A tuple-like object containing the arguments.
+
+##### How It Works
+
+```cpp
+std::apply(func, std::make_tuple(arg1, arg2, arg3));
+```
+
+Conceptually, it is equivalent to:
+
+```cpp
+func(arg1, arg2, arg3);
+```
+
+The tuple elements are expanded as individual function arguments.
+
+#### 4. Examples
+
+##### Example 1: std::apply with a Regular Function
+
+```cpp
+#include <iostream>
+#include <tuple>
+
+int add(int a, int b) {
+    return a + b;
+}
+
+int main() {
+
+    auto args = std::make_tuple(10, 20);
+
+    int result = std::apply(add, args);
+
+    std::cout << "Sum: " << result << '\n';
+
+    return 0;
 }
 ```
+
+**Output:**
+
+```text
+Sum: 30
+```
+
+**Explanation:**
+
+- `std::make_tuple(10, 20)` creates a tuple.
+- `std::apply()` unpacks the tuple.
+- The unpacked values are passed to `add(10, 20)`.
+
+##### Example 2: std::apply with a Lambda
+
+```cpp
+#include <iostream>
+#include <tuple>
+#include <string>
+
+int main() {
+
+    auto lambda = [](const std::string& label, int value) {
+        std::cout << label << " " << value << '\n';
+    };
+
+    auto args = std::make_tuple(
+        std::string("Lambda output:"), 42
+    );
+
+    std::apply(lambda, args);
+
+    return 0;
+}
+```
+
+**Output:**
+
+```text
+Lambda output: 42
+```
+
+**Explanation:**
+
+- The lambda accepts two arguments.
+- Both arguments are stored inside a tuple.
+- `std::apply()` unpacks the tuple and passes the values to the lambda.
+
+##### Example 3: std::apply with a Member Function
+
+```cpp
+#include <iostream>
+#include <tuple>
+
+class MyClass {
+public:
+    void print(int x) const {
+        std::cout << "MyClass::print called with: "
+                  << x << '\n';
+    }
+};
+
+int main() {
+
+    MyClass obj;
+
+    auto args = std::make_tuple(&obj, 99);
+
+    std::apply(&MyClass::print, args);
+
+    return 0;
+}
+```
+
+**Output:**
+
+```text
+MyClass::print called with: 99
+```
+
+**Explanation:**
+
+- `&MyClass::print` is a pointer to a member function.
+- `&obj` is the object pointer.
+- `99` is the function argument.
+- `std::apply()` unpacks the tuple and invokes the member function.
+
+**Important:** When using a member function pointer, the first tuple element must provide the object on which the member function is invoked.
+
+##### Example 4: std::apply with a Functor
+
+```cpp
+#include <iostream>
+#include <tuple>
+
+struct Calculator {
+    int operator()(int a, int b, int c) const {
+        return a + b + c;
+    }
+};
+
+int main() {
+
+    Calculator calc;
+
+    auto args = std::make_tuple(10, 20, 30);
+
+    int result = std::apply(calc, args);
+
+```
+
+### std::filesystem (C++17)
+
+- **Header:** `<filesystem>`
+- **Namespace:** `std::filesystem`
+- **Purpose:** Manage files, directories, and paths.
+
+```cpp
+#include <filesystem>
+namespace fs = std::filesystem;
+```
+
+#### 1. Path Management
+
+```cpp
+fs::path p("file.txt");
+
+p.filename();          // Filename
+p.extension();         // Extension
+p.parent_path();       // Parent directory
+p.replace_extension(".md");
+```
+
+#### 2. File and Directory Checks
+
+| Function | Purpose |
+|---|---|
+| `fs::exists(p)` | Check existence |
+| `fs::is_directory(p)` | Check directory |
+| `fs::is_regular_file(p)` | Check file |
+| `fs::is_symlink(p)` | Check symbolic link |
+
+#### 3. File Operations
+
+| Function | Purpose |
+|---|---|
+| `create_directory()` | Create directory |
+| `create_directories()` | Create nested directories |
+| `remove()` | Remove file/empty directory |
+| `remove_all()` | Remove recursively |
+| `copy_file()` | Copy file |
+| `rename()` | Rename/move |
+| `file_size()` | Get file size |
+
+#### 4. Directory Iteration
+
+- `directory_iterator()` – Non-recursive iteration.
+- `recursive_directory_iterator()` – Recursive iteration.
+
+```cpp
+for (const auto& entry : fs::directory_iterator(".")) {
+    std::cout << entry.path() << '\n';
+}
+```
+
+#### 5. Disk Space
+
+```cpp
+auto info = fs::space(".");
+
+info.capacity;  // Total space
+info.free;      // Free space
+info.available; // Available space
+```
+
+#### 6. Error Handling
+
+```cpp
+std::error_code ec;
+fs::remove("file.txt", ec);
+
+if (ec)
+    std::cout << ec.message();
+```
+
+By default, filesystem errors can throw `std::filesystem::filesystem_error`.
+
+#### 7. Important Differences
+
+| Functions | Difference |
+|---|---|
+| `remove()` / `remove_all()` | Single entry / recursive |
+| `create_directory()` / `create_directories()` | One directory / nested directories |
+| `directory_iterator` / `recursive_directory_iterator` | Non-recursive / recursive |
+
+**Remember:** `std::filesystem` provides standard C++ functionality for path management, file operations, directory traversal, and disk space information.
+
 
 ### std::byte
 
@@ -3016,88 +3877,82 @@ set2 contains: 2 4 5
 }
 ```
 
-### Parallel algorithms
 
-**Parallel algorithms** : are part of the Standard Library and provide a way to run standard algorithms concurrently on multiple threads or execution units, potentially improving performance on multi-core processors.
-**Key Concepts**
-Execution Policies: C++17 introduces execution policies to specify how an algorithm should execute:
+### Parallel Algorithms (C++17)
 
-* std::execution::seq — Sequential execution (default).
-* std::execution::par — Parallel execution.
-* std::execution::par\_unseq — Parallel and vectorized
+#### 1. Introduction
 
-Parallel Algorithms Many standard algorithms got overloads accepting an
-execution policy as the first argument.
-**Important Notes:**
+- Parallel algorithms execute standard algorithms using multiple threads or execution units.
+- Introduced in C++17.
+- Can improve performance on multi-core processors.
+- Header: `<execution>`
 
-* Thread Safety: The algorithm itself manages threading; you don’t create threads manually.
-* Exceptions: If an exception occurs in a parallel algorithm, it may be wrapped inside std::exception\_list.
-* Performance: Not all algorithms
-* benefit from parallelism : it depends on the workload, data size, and hardware.
+#### 2. Execution Policies
 
-Supported Algorithms: Many standard algorithms support execution policies in C++17, including:
+| Policy | Description |
+|---|---|
+| `std::execution::seq` | Sequential execution |
+| `std::execution::par` | Parallel execution |
+| `std::execution::par_unseq` | Parallel and vectorized execution |
 
-1. for\_each
-2. transform
-3. sort
-4. reduce (introduced in C++17, but reduction algorithms are in C++20)
-5. find, find\_if
-6. copy, copy\_if
-7. fill, fill\_n
-    And others.
+#### 3. Supported Algorithms
 
-```c++
-#include <algorithm>
-#include <chrono>
-#include <cmath>
-#include <execution> //std::exceution
+- `for_each`
+- `transform`
+- `sort`
+- `find`, `find_if`
+- `copy`, `copy_if`
+- `fill`, `fill_n`
+- `reduce` (C++17)
+
+**Note:** `std::reduce` was introduced in C++17, not C++20.
+
+#### 4. Example: Parallel Sort
+
+```cpp
 #include <iostream>
-#include <numeric>
+#include <algorithm>
+#include <execution>
 #include <vector>
 
-// Simulate expensive CPU work
-int heavy_compute(int n) {
-    double result = 0;
-    for (int i = 0; i < 1000; ++i) {
-        result += std::sqrt(n + i);
-    }
-    return static_cast<int>(result);
-}
-
-template <typename ExecPolicy>
-void run_test(const std::string& label, ExecPolicy policy) {
-    const size_t SIZE = 1'000'000;
-    std::vector<int> data(SIZE);
-    std::iota(data.begin(), data.end(), 1);  // Fill with 1...SIZE
-
-    std::vector<int> results(SIZE);
-
-    auto start = std::chrono::high_resolution_clock::now();
-
-    std::transform(policy, data.begin(), data.end(), results.begin(),
-                   [](int n) { return heavy_compute(n); });
-
-    auto end = std::chrono::high_resolution_clock::now();
-    std::chrono::duration<double> elapsed = end - start;
-
-    std::cout << "[" << label << "] Time taken: " << elapsed.count()
-              << " seconds\n";
-}
-
 int main() {
-    std::cout << "Testing heavy compute with large dataset:\n\n";
 
-    run_test("Sequential", std::execution::seq);
-    run_test("Parallel", std::execution::par);
+    std::vector<int> data = {50, 10, 40, 20, 30};
+
+    std::sort(std::execution::par,
+              data.begin(), data.end());
+
+    for (int n : data)
+        std::cout << n << " ";
 
     return 0;
 }
-/*
-Testing heavy compute with large dataset:
-[Sequential] Time taken: 10.7294 seconds
-[Parallel] Time taken: 9.24226 seconds
-*/
 ```
+
+**Output:**
+```text
+10 20 30 40 50
+```
+
+#### 5. Important Points
+
+- No need to create threads manually.
+- The execution policy specifies how the algorithm executes.
+- Parallel execution does not guarantee better performance.
+- Performance depends on data size, workload, and hardware.
+- Avoid data races when accessing shared data.
+- Exceptions from parallel execution policies can result in `std::terminate`.
+
+#### 6. Key Differences
+
+| Sequential | Parallel |
+|---|---|
+| Executes sequentially | Can execute concurrently |
+| Usually uses one execution thread | Can use multiple threads |
+| `std::execution::seq` | `std::execution::par` |
+
+**Remember:** Parallel algorithms use execution policies to control how standard algorithms execute, potentially improving performance on multi-core systems.
+
 
 ### std::sample
 
@@ -3170,74 +4025,117 @@ int main() {
 
 ```
 
-### std::reduce
 
-Fold over a given range of elements. Conceptually similar to `std::accumulate`, but `std::reduce` will perform the fold in parallel. Due to the fold being done in parallel, if you specify a binary operation, it is required to be associative and commutative. A given binary operation also should not change any element or invalidate any iterators within the given range.
+### Prefix Sum Algorithm
 
-The default binary operation is std::plus with an initial value of 0.
+#### Definition
 
-```c++
-const std::array<int, 3> a{ 1, 2, 3 };
-std::reduce(std::cbegin(a), std::cend(a)); // == 6
-// Using a custom binary op:
-std::reduce(std::cbegin(a), std::cend(a), 1, std::multiplies<>{}); // == 6
+A **Prefix Sum** is an array in which each element stores the cumulative sum of all previous elements, including itself. It is used to calculate range sums efficiently.
+
+#### Formula
+
+- `P[0] = A[0]`
+- `P[i] = P[i-1] + A[i]`
+
+#### Example
+
+**Input Array:**
+
+```cpp
+A = {1, 2, 3, 4, 5};
 ```
 
-Additionally you can specify transformations for reducers:
+**Prefix Sum Array:**
 
-```
-std::transform_reduce(std::cbegin(a), std::cend(a), 0, std::plus<>{}, times_ten); // == 60
-
-const std::array<int, 3> b{ 1, 2, 3 };
-const auto product_times_ten = [](const auto a, const auto b) { return a * b * 10; };
-
-std::transform_reduce(std::cbegin(a), std::cend(a), std::cbegin(b), 0, std::plus<>{}, product_times_ten); // == 140
+```cpp
+P = {1, 3, 6, 10, 15};
 ```
 
-### Prefix sum algorithms
+##### Calculation
 
-Prefix sum algorithms :are commonly used to efficiently compute the cumulative sum of elements in a list or array, which allows for quick range queries and other operations.
+- `P[0] = 1`
+- `P[1] = 1 + 2 = 3`
+- `P[2] = 1 + 2 + 3 = 6`
+- `P[3] = 1 + 2 + 3 + 4 = 10`
+- `P[4] = 1 + 2 + 3 + 4 + 5 = 15`
 
-**What is a Prefix Sum?**
-Given an array A of size n, the prefix sum array P is defined as:
-P[0] = A[0]
-P[1] = A[0] + A[1]
-P[2] = A[0] + A[1] + A[2]
-...
-P[i] = A[0] + A[1] + ... + A[i]
+#### C++ Implementation
 
-```c++
+```cpp
 #include <iostream>
-#include <numeric>  // for std::partial_sum
+#include <numeric>
 #include <vector>
+using namespace std;
 
 int main() {
-    std::vector<int> A = {1, 2, 3, 4, 5};  // Input array
-    std::vector<int> P(A.size());          // Prefix sum array
+    vector<int> A = {1, 2, 3, 4, 5};
+    vector<int> P(A.size());
 
-    // Compute prefix sum using std::partial_sum from <numeric>
-    std::partial_sum(A.begin(), A.end(), P.begin());
+    // Calculate prefix sum
+    partial_sum(A.begin(), A.end(), P.begin());
 
-    // Print result
-    std::cout << "Prefix Sum Array: ";
+    // Print prefix sum
+    cout << "Prefix Sum Array: ";
     for (int x : P) {
-        std::cout << x << " ";
+        cout << x << " ";
     }
-    std::cout << "\n";
 
-    // Example range query: sum of A[1] to A[3] (2 + 3 + 4 = 9)
+    // Range sum query
     int l = 1, r = 3;
     int range_sum = P[r] - (l > 0 ? P[l - 1] : 0);
-    std::cout << "Sum from index " << l << " to " << r << " is " << range_sum
-              << "\n";
+
+    cout << "\nSum from index " << l
+         << " to " << r << " is " << range_sum;
 
     return 0;
 }
-/*
+```
+
+#### Output
+
+```text
 Prefix Sum Array: 1 3 6 10 15
 Sum from index 1 to 3 is 9
-*/
 ```
+
+#### Range Sum Query
+
+To find the sum of elements from index `l` to `r`, use:
+
+**Formula:**
+
+`Sum(l, r) = P[r] - P[l-1]`
+
+If `l = 0`:
+
+`Sum(0, r) = P[r]`
+
+**Example:**
+
+Find the sum from index 1 to 3.
+
+`Sum = P[3] - P[0]`
+
+`= 10 - 1 = 9`
+
+Therefore, the answer is **9**.
+
+#### Advantages
+
+- Fast range-sum queries.
+- Reduces repeated calculations.
+- Efficient for multiple queries.
+- Simple and easy to implement.
+
+#### Applications
+
+- Subarray sum problems.
+- Cumulative frequency.
+- Range-sum queries.
+- 2D matrix sum problems.
+- Competitive programming.
+
+
 
 ### GCD and LCM
 
@@ -3264,9 +4162,9 @@ LCM of 24 and 36 is 72
 */
 ```
 
-### std::not\_fn
+### std::not_fn
 
-**std::not\_fn:** is a utility function introduced in C++17 that takes a callable object (like a function, lambda, or function object) and returns a new function object that returns the logical negation (!) of the result of the original callable.
+**std::not_fn:** is a utility function introduced in C++17 that takes a callable object (like a function, lambda, or function object) and returns a new function object that returns the logical negation (!) of the result of the original callable.
 
 ```c++
 #include <algorithm>
@@ -3299,16 +4197,16 @@ int main() {
 
 1. String → Number
 
-* std::from\_chars
-* header: <charconv>
+- std::from_chars
+- header: <charconv>
 
 Traditional:
 
-* std::stoi, std::stof, etc. (throws exceptions)
-* std::stringstream (flexible, slower)
+- std::stoi, std::stof, etc. (throws exceptions)
+std::stringstream (flexible, slower)
 
-2. Number → String
-   * std::to\_string
+1. Number → String
+   std::to_string
 
 Traditional:
 
@@ -5100,3 +5998,1088 @@ See: https://github.com/AnthonyCalandra/modern-cpp-features/graphs/contributors
 
 ## License
 MIT
+
+----------------------------------------------------------------------------------
+# C++23 
+
+C++23 improves C++ by making common code shorter, safer, and easier to read. It adds useful library features, better error handling, improved ranges, and some language improvements.
+
+> **Note:** Compiler support varies. Use a recent GCC, Clang, or Microsoft Visual C++ compiler and enable the C++23 standard mode.
+
+---
+
+## 1. `std::print` and `std::println`
+
+Before C++23, we commonly used `std::cout` to print output. C++23 introduces `std::print` and `std::println`, which provide cleaner formatted output.
+
+```cpp
+#include <print>
+#include <string>
+
+int main()
+{
+    std::string name = "John";
+    int age = 30;
+
+    std::print("Name: {}, Age: {}\n", name, age);
+    std::println("Welcome, {}!", name);
+}
+```
+
+### Simple explanation
+
+- `{}` is a placeholder.
+- The values are inserted into the placeholders in order.
+- `std::println` automatically adds a new line.
+- It is easier to read than a long `std::cout` statement.
+
+```cpp
+// Older style
+std::cout << "Name: " << name << ", Age: " << age << '\n';
+
+// C++23 style
+std::println("Name: {}, Age: {}", name, age);
+```
+
+---
+
+## 2. `std::expected`
+
+A function sometimes needs to return either:
+
+1. A valid result, or
+2. An error
+
+`std::expected` stores one of these two possibilities.
+
+```cpp
+#include <expected>
+#include <iostream>
+#include <string>
+
+std::expected<int, std::string> divide(int a, int b)
+{
+    if (b == 0)
+        return std::unexpected("Division by zero");
+
+    return a / b;
+}
+
+int main()
+{
+    auto result = divide(10, 2);
+
+    if (result)
+        std::cout << "Result: " << *result << '\n';
+    else
+        std::cout << "Error: " << result.error() << '\n';
+}
+```
+
+### Simple explanation
+
+```cpp
+std::expected<int, std::string>
+```
+
+means:
+
+- Success value: `int`
+- Error value: `std::string`
+
+This makes error handling explicit. The caller can clearly check whether the operation succeeded.
+
+### Why is it useful in embedded software?
+
+It can be used for operations such as:
+
+- Reading a sensor value
+- Parsing a CAN message
+- Initializing a device
+- Reading a configuration file
+- Communicating with hardware
+
+```cpp
+std::expected<int, ErrorCode> readSensor();
+```
+
+The function can return either the sensor value or an error code without using an output parameter.
+
+---
+
+## 3. `std::optional`  in C++ means a variable that may or may not contain a value.
+
+| Operation | Simple meaning | Runs when | Lambda returns |
+|---|---|---|---|
+| `transform()` | Changes or converts the existing value | A value exists | A normal value |
+| `and_then()` | Continues with another optional operation | A value exists | `std::optional<T>` |
+| `or_else()` | Handles or recovers from an empty optional | No value exists | `std::optional<T>` |
+
+```cpp
+#include <iostream>
+#include <optional>
+
+int main()
+{
+    // 1. transform(): Modify the existing value
+    std::optional<int> value = 10;
+
+    auto transformed = value.transform([](int number) {
+        return number * 2;
+    });
+
+    if (transformed)
+        std::cout << "transform result: "
+                  << *transformed << '\n';
+
+
+    // 2. and_then(): Continue with another operation
+    // that returns std::optional
+    auto processed = value.and_then([](int number)
+        -> std::optional<int>
+    {
+        if (number > 0)
+            return number + 5;
+
+        return std::nullopt;
+    });
+
+    if (processed)
+        std::cout << "and_then result: "
+                  << *processed << '\n';
+
+
+    // 3. or_else(): Provide a value when optional is empty
+    std::optional<int> emptyValue = std::nullopt;
+
+    auto recovered = emptyValue.or_else([] {
+        return std::optional<int>{100};
+    });
+
+    if (recovered)
+        std::cout << "or_else result: "
+                  << *recovered << '\n';
+
+    return 0;
+}
+
+transform result: 20
+and_then result: 15
+or_else result: 100
+```
+
+### Simple explanation
+
+If the optional contains `10`, `transform()` applies the lambda and changes it to `20`.
+
+If the optional is empty, the lambda is not called.
+
+This reduces repeated `if` checks.
+
+---
+
+## 4. `if consteval`
+
+`if consteval` checks whether a function is being evaluated during compilation.
+
+```cpp
+constexpr int calculate(int value)
+{
+    if consteval
+    {
+        return value * 2;  // Compile-time path
+    }
+    else
+    {
+        return value * 3;  // Runtime path
+    }
+}
+
+int main()
+{
+    constexpr int a = calculate(5); // 10
+    int input = 5;
+    int b = calculate(input);       // 15
+}
+```
+
+### Simple explanation
+
+- For compile-time evaluation, the first block executes.
+- For runtime evaluation, the `else` block executes.
+
+It gives the programmer separate compile-time and runtime behavior.
+
+---
+
+## 5. `static operator()`
+
+In C++23, a function-call operator can be declared `static`.
+
+```cpp
+struct Add
+{
+    static int operator()(int a, int b)
+    {
+        return a + b;
+    }
+};
+
+int main()
+{
+    int result = Add{}(10, 20);
+}
+```
+
+### Simple explanation
+
+A normal function object may use object data through `this`. A static call operator does not need a `this` pointer because it does not depend on a particular object's state.
+
+This can be useful for stateless function objects.
+
+---
+
+## 6. Multidimensional Subscript Operator
+
+Before C++23, multiple values could not be passed directly inside a single `operator[]` call in the usual way. C++23 supports multidimensional subscripting.
+
+```cpp
+#include <cstddef>
+
+class Matrix
+{
+private:
+    int data[3][3]{};
+
+public:
+    int& operator[](std::size_t row, std::size_t column)
+    {
+        return data[row][column];
+    }
+};
+
+int main()
+{
+    Matrix matrix;
+    matrix[1, 2] = 50;
+}
+```
+
+### Simple explanation
+
+It allows this clean syntax:
+
+```cpp
+matrix[row, column]
+```
+
+This is useful for matrices, images, tables, and multidimensional containers.
+
+---
+
+## 7. `std::mdspan`
+
+`std::mdspan` provides a multidimensional view of existing continuous memory. It does not own the memory.
+
+```cpp
+#include <array>
+#include <mdspan>
+
+int main()
+{
+    std::array<int, 6> data{1, 2, 3, 4, 5, 6};
+
+    std::mdspan matrix(data.data(), 2, 3);
+
+    int value = matrix[1, 2]; // Value is 6
+}
+```
+
+The one-dimensional memory is viewed as a `2 x 3` matrix:
+
+| Row | Values |
+|---|---|
+| 0 | 1, 2, 3 |
+| 1 | 4, 5, 6 |
+
+### Simple explanation
+
+`std::mdspan` changes how memory is viewed, not how it is stored.
+
+It is useful in:
+
+- Image processing
+- Matrix calculations
+- Signal processing
+- Scientific applications
+- Embedded data buffers
+
+---
+
+## 8. `std::spanstream`
+
+A span stream allows stream operations on an existing memory buffer.
+
+```cpp
+#include <iostream>
+#include <array>
+#include <spanstream>
+
+int main()
+{
+    std::array<char, 64> buffer{};
+    std::ospanstream output(buffer);
+
+    output << "Temperature=" << 25;
+
+    // Access the written data
+    std::cout << buffer.data() << '\n';
+
+    return 0;
+}
+Temperature=25
+```
+
+### Simple explanation
+
+It lets you write formatted data into a fixed buffer using stream syntax.
+
+This can be helpful when dynamic allocation should be avoided, although you must still check capacity and error state carefully.
+
+---
+
+## 9. Improved `std::ranges`
+
+C++23 adds several useful range operations and views.
+
+### `views::zip`
+
+Combines corresponding elements from multiple ranges.
+
+```cpp
+#include <iostream>
+#include <ranges>
+#include <vector>
+
+int main()
+{
+    std::vector<int> ids{1, 2, 3};
+    std::vector<int> values{10, 20, 30};
+
+    for (auto [id, value] : std::views::zip(ids, values))
+        std::cout << id << ": " << value << '\n';
+}
+```
+
+Conceptually, it produces:
+
+```text
+(1, 10)
+(2, 20)
+(3, 30)
+```
+
+### `views::enumerate`
+
+Provides both an index and a value.
+
+```cpp
+for (auto [index, value] : std::views::enumerate(values))
+{
+    std::cout << index << ": " << value << '\n';
+}
+```
+
+### `ranges::to`
+
+Converts a range into a container.
+
+```cpp
+#include <ranges>
+#include <vector>
+
+int main()
+{
+    auto numbers = std::views::iota(1, 6);
+    auto values = std::ranges::to<std::vector<int>>(numbers);
+}
+```
+
+`values` contains:
+
+```text
+1, 2, 3, 4, 5
+```
+
+### Important note
+
+Some C++23 range features may require a newer compiler and standard library.
+
+---
+
+## 10. `std::string::contains`
+
+C++23 adds `contains()` to `std::string` and `std::string_view`.
+
+```cpp
+#include <iostream>
+#include <string>
+
+int main()
+{
+    std::string message = "CAN bus error detected";
+
+    if (message.contains("error"))
+        std::cout << "Error found\n";
+}
+```
+
+### Simple explanation
+
+Instead of writing:
+
+```cpp
+if (message.find("error") != std::string::npos)
+```
+
+we can write:
+
+```cpp
+if (message.contains("error"))
+```
+
+The new form is clearer and directly expresses the intention.
+
+---
+
+## 11. `std::byteswap`
+
+`std::byteswap` reverses the byte order of an integer.
+
+```cpp
+#include <bit>
+#include <cstdint>
+#include <iostream>
+
+int main()
+{
+    std::uint32_t value = 0x12345678;
+    auto swapped = std::byteswap(value);
+
+    std::cout << std::hex << swapped << '\n'; // 78563412
+}
+```
+
+### Simple explanation
+
+```text
+Before: 12 34 56 78
+After:  78 56 34 12
+```
+
+This is useful when converting data between different byte orders, such as when processing communication packets or hardware registers.
+
+> Always follow the protocol specification. Do not swap bytes unless the source and destination byte orders require it.
+
+---
+
+## 12. More `constexpr` Support
+
+C++23 allows more standard library operations to be used during compile-time evaluation.
+
+```cpp
+#include <vector>
+
+constexpr int getSum()
+{
+    std::vector<int> values{1, 2, 3};
+
+    int sum = 0;
+    for (int value : values)
+        sum += value;
+
+    return sum;
+}
+
+static_assert(getSum() == 6);
+```
+
+### Simple explanation
+
+The compiler can calculate the result before the program starts.
+
+Possible benefits include:
+
+- Earlier error detection
+- Precalculated constant results
+- More compile-time validation
+
+Compile-time evaluation does not automatically mean that every program becomes faster. It is most useful when a value genuinely can and should be known during compilation.
+
+---
+
+## 13. Deducing `this` / Explicit Object Parameter
+
+C++23 can make the current object an explicit function parameter.
+
+```cpp
+struct Person
+{
+    int age{};
+
+    void showAge(this const Person& self)
+    {
+        std::cout << self.age << '\n';
+    }
+};
+```
+
+### Simple explanation
+
+Normally, a member function accesses the current object using the hidden `this` pointer.
+
+C++23 can express that object explicitly as a parameter. This can reduce repeated overloads and help write reusable member functions.
+
+A simplified generic example is:
+
+```cpp
+struct Value
+{
+    int data{};
+
+    template <typename Self>
+    auto&& get(this Self&& self)
+    {
+        return std::forward<Self>(self).data;
+    }
+};
+```
+
+This is an advanced feature. For interviews, remember that its main purpose is to make the object parameter explicit and reduce duplicated member-function overloads.
+
+---
+
+## 14. Extended Floating-Point Types
+
+C++23 standardizes names for several floating-point types when the implementation supports them.
+
+Examples include:
+
+```cpp
+std::float16_t
+std::float32_t
+std::float64_t
+std::float128_t
+```
+
+They are declared in:
+
+```cpp
+#include <stdfloat>
+```
+
+### Simple explanation
+
+These types help describe the required floating-point format more clearly. Availability still depends on compiler and hardware support.
+
+---
+
+## Quick Comparison
+
+| C++23 feature | Simple purpose |
+|---|---|
+| `std::print`, `std::println` | Cleaner formatted output |
+| `std::expected` | Return a value or an error |
+| Optional monadic operations | Process optional values with fewer checks |
+| `if consteval` | Select compile-time or runtime behavior |
+| Static `operator()` | Stateless function-call object |
+| Multidimensional `operator[]` | Cleaner matrix-style indexing |
+| `std::mdspan` | View flat memory as multidimensional data |
+| `std::spanstream` | Use streams with an existing buffer |
+| Range improvements | Easier range processing and conversion |
+| `contains()` | Clear substring or element checking |
+| `std::byteswap` | Reverse byte order |
+| More `constexpr` | Perform more work at compile time |
+| Deducing `this` | Make the object parameter explicit |
+| Fixed-format float names | Clear floating-point format names |
+
+---
+
+## Most Important Features for Interviews
+
+Focus first on these features:
+
+1. **`std::expected`** — clean value-or-error handling
+2. **`std::print` and `std::println`** — modern formatted output
+3. **Deducing `this`** — explicit object parameter and reduced overload duplication
+4. **`std::mdspan`** — multidimensional view over existing memory
+5. **Ranges improvements** — cleaner data-processing pipelines
+6. **`if consteval`** — separate compile-time and runtime behavior
+7. **`std::byteswap`** — convenient byte-order conversion
+
+---
+
+## Interview-Ready Answer
+
+> C++23 improves both the language and the standard library. Important additions include `std::expected` for value-or-error handling, `std::print` for formatted output, `std::mdspan` for multidimensional memory views, improved ranges, `if consteval` for compile-time branching, `std::byteswap` for byte-order conversion, and deducing `this` for making the object parameter explicit. These features help make modern C++ code clearer, safer, and less repetitive.
+
+---
+
+## Compiler Commands
+
+### GCC
+
+```bash
+g++ -std=c++23 main.cpp -o main
+```
+
+Some GCC releases use:
+
+```bash
+g++ -std=c++2b main.cpp -o main
+```
+
+### Clang
+
+```bash
+clang++ -std=c++23 main.cpp -o main
+```
+
+### Microsoft Visual C++
+
+```text
+/std:c++latest
+```
+
+Because library support differs by compiler version, check whether the particular feature is implemented before using it in a production project.
+
+---
+
+----------------------------------------------------------------------------------
+# constexpr in C++ (C++11 to C++23)
+
+`constexpr` tells the compiler that a variable or function can be evaluated at compile time when the required conditions are satisfied.
+
+---
+
+## 0. Final Summary
+
+| C++ Version | Main Improvement |
+|---|---|
+| C++11 | Basic constexpr functions |
+| C++14 | Local variables, loops and multiple statements |
+| C++17 | constexpr lambdas and if constexpr |
+| C++20 | Dynamic allocation and constexpr virtual functions |
+| C++23 | if consteval and expanded library support |
+
+## 1. constexpr Feature Comparison
+
+| Feature | C++11 | C++14 | C++17 | C++20 | C++23 |
+|---|---|---|---|---|---|
+| Single return statement only | Yes | No | No | No | No |
+| Local variables | No | Yes | Yes | Yes | Yes |
+| Multiple statements | No | Yes | Yes | Yes | Yes |
+| Loops (`for`, `while`) | No | Yes | Yes | Yes | Yes |
+| `if` / `switch` | No | Yes | Yes | Yes | Yes |
+| constexpr constructors | Yes | Yes | Yes | Yes | Yes |
+| constexpr virtual functions | No | No | No | Yes | Yes |
+| Dynamic allocation (`new` / `delete`) | No | No | No | Yes | Yes |
+| constexpr lambdas | No | No | Yes | Yes | Yes |
+| `if constexpr` | No | No | Yes | Yes | Yes |
+| `if consteval` | No | No | No | No | Yes |
+
+---
+
+## 2. C++11 – Basic constexpr
+
+In C++11, constexpr functions had strict restrictions.
+
+- Only one return statement was allowed.
+- Local variables were not allowed.
+- Multiple executable statements were not allowed.
+
+### Example 1: Square
+
+```cpp
+constexpr int square(int x)
+{
+    return x * x;
+}
+
+int main()
+{
+    constexpr int result = square(5);
+
+    // Output: 25
+}
+```
+
+### Example 2: Addition
+
+```cpp
+constexpr int add(int a, int b)
+{
+    return a + b;
+}
+
+int main()
+{
+    constexpr int result = add(10, 20);
+
+    // result = 30
+}
+```
+
+### Example 3: Compile-time Array Size
+
+```cpp
+constexpr int getSize()
+{
+    return 5;
+}
+
+int main()
+{
+    int arr[getSize()];
+}
+```
+
+---
+
+## 3. C++14 – Relaxed constexpr Restrictions
+
+C++14 made constexpr functions more flexible.
+
+New features:
+- Local variables allowed.
+- Multiple statements allowed.
+- Loops allowed.
+- Conditional statements allowed.
+
+### Example 1: Local Variables
+
+```cpp
+constexpr int square(int x)
+{
+    int result = x * x;
+    return result;
+}
+```
+
+### Example 2: Using if-else
+
+```cpp
+constexpr int max(int a, int b)
+{
+    if (a > b)
+        return a;
+    else
+        return b;
+}
+```
+
+### Example 3: Using for Loop
+
+```cpp
+constexpr int factorial(int n)
+{
+    int result = 1;
+
+    for (int i = 1; i <= n; i++)
+    {
+        result *= i;
+    }
+
+    return result;
+}
+
+int main()
+{
+    constexpr int value = factorial(5);
+
+    // value = 120
+}
+```
+
+### Example 4: Using while Loop
+
+```cpp
+constexpr int sum(int n)
+{
+    int result = 0;
+
+    while (n > 0)
+    {
+        result += n;
+        n--;
+    }
+
+    return result;
+}
+```
+
+---
+
+## 4. C++17 – constexpr Lambdas and if constexpr
+
+C++17 introduced important constexpr improvements.
+
+New features:
+- constexpr lambdas.
+- `if constexpr`.
+- More compile-time programming support.
+
+### Example 1: constexpr Lambda
+
+```cpp
+int main()
+{
+    constexpr auto square = [](int x)
+    {
+        return x * x;
+    };
+
+    constexpr int result = square(5);
+
+    // result = 25
+}
+```
+
+### Example 2: if constexpr
+
+`if constexpr` selects a branch at compile time.
+
+```cpp
+#include <iostream>
+#include <type_traits>
+using namespace std;
+
+template<typename T>
+constexpr auto getValue(T value)
+{
+    if constexpr (is_integral_v<T>)
+        return value * 2;
+    else
+        return value;
+}
+
+int main()
+{
+    cout << getValue(10) << endl;    // 20
+    cout << getValue(5.5) << endl;   // 5.5
+}
+```
+
+### Example 3: constexpr Variable
+
+```cpp
+constexpr int size = 10;
+
+int arr[size];
+```
+
+The value of `size` is known at compile time.
+
+---
+
+## 5. C++20 – Advanced constexpr
+
+C++20 introduced more powerful constexpr capabilities.
+
+New features:
+- Dynamic memory allocation during constant evaluation.
+- constexpr virtual functions.
+- More standard library functions available for constexpr evaluation.
+
+### Example 1: Dynamic Memory Allocation
+
+```cpp
+constexpr int calculate()
+{
+    int* p = new int(10);
+
+    int result = *p * 2;
+
+    delete p;
+
+    return result;
+}
+
+int main()
+{
+    constexpr int value = calculate();
+
+    // value = 20
+}
+```
+
+The dynamically allocated memory must be released within the constant evaluation.
+
+### Example 2: constexpr Virtual Function
+
+```cpp
+struct Base
+{
+    constexpr virtual int getValue() const
+    {
+        return 10;
+    }
+};
+
+struct Derived : Base
+{
+    constexpr int getValue() const override
+    {
+        return 20;
+    }
+};
+```
+
+C++20 allows virtual functions to be declared constexpr, subject to constant-evaluation restrictions.
+
+### Example 3: constexpr Container
+
+```cpp
+#include <array>
+using namespace std;
+
+constexpr int calculate()
+{
+    array<int, 3> arr = {10, 20, 30};
+
+    return arr[0] + arr[1] + arr[2];
+}
+
+int main()
+{
+    constexpr int result = calculate();
+
+    // result = 60
+}
+```
+
+---
+
+## 6. C++23 – if consteval
+
+C++23 introduced `if consteval`. mean compile time calling function
+
+It allows different code to execute depending on whether the function is being evaluated during constant evaluation.
+
+### Example 1: if consteval
+
+```cpp
+constexpr int calculate(int x)
+{
+    if consteval
+    {
+        return x * 2;
+    }
+    else
+    {
+        return x * 3;
+    }
+}
+
+int main()
+{
+    constexpr int a = calculate(5);
+
+    int b = calculate(5);
+
+    // a = 10 (compile time)
+    // b = 15 (runtime)
+}
+```
+
+### Example 2: constexpr Function
+
+```cpp
+constexpr int square(int x)
+{
+    return x * x;
+}
+
+int main()
+{
+    constexpr int a = square(4);
+
+    int b = 5;
+
+    int c = square(b);
+
+    // a = 16
+    // c = 25
+}
+```
+
+A constexpr function can be evaluated at compile time or runtime depending on how it is called.
+
+### Example 3: constexpr Library Improvements
+
+C++23 expanded constexpr support in the standard library, including additional containers and algorithms.
+
+For example:
+
+```cpp
+#include <vector>
+using namespace std;
+
+constexpr int calculate()
+{
+    vector<int> values = {10, 20, 30};
+
+    return values[0] + values[1] + values[2];
+}
+
+int main()
+{
+    constexpr int result = calculate();
+
+    // result = 60
+}
+```
+
+---
+
+## 7. Difference Between constexpr and const
+
+| const | constexpr |
+|---|---|
+| Value cannot be modified after initialization | Value must be suitable for constant evaluation |
+| Can be initialized at runtime | Requires a constant expression for initialization |
+| Used for read-only values | Used for compile-time constants and functions |
+| Does not guarantee compile-time evaluation | Enables compile-time evaluation |
+
+### Example
+
+```cpp
+int getValue()
+{
+    return 10;
+}
+
+int main()
+{
+    const int a = getValue();       // Valid
+
+    // constexpr int b = getValue(); // ERROR
+}
+```
+
+`getValue()` is not a constexpr function, so its result cannot initialize a constexpr variable.
+
+---
+
+
+### Remember
+
+- C++11: Basic compile-time functions.
+- C++14: More statements and loops.
+- C++17: Compile-time conditions and lambdas.
+- C++20: Dynamic memory and advanced constexpr.
+- C++23: `if consteval` and further library improvements.
+
+**Important:** `constexpr` allows compile-time evaluation but does not mean every function call must execute at compile time.
+
+
